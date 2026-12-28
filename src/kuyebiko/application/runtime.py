@@ -3,6 +3,7 @@
 import threading
 import time
 
+from kuyebiko.collectors.attribution import OptionalTelemetry
 from kuyebiko.collectors.normalizer import EventNormalizer
 from kuyebiko.collectors.rename_correlator import RenameCorrelator
 from kuyebiko.detection.engine import DetectionEngine
@@ -15,13 +16,17 @@ from kuyebiko.processing.pipeline import EventPipeline
 class Runtime:
     """Evaluate batches on the worker and flush sparse tails on a timer or stop."""
 
-    def __init__(self, *, replay=False, batch=256, capacity=10000):
+    def __init__(self, *, replay=False, batch=256, capacity=10000, feeds=()):
+        self.telemetry = OptionalTelemetry(feeds)
+        if replay and feeds:
+            raise ValueError("Optional sources require live monitoring")
         self.engine = DetectionEngine(
             correlator=MultiHorizonSlidingWindow(
                 max_events_per_horizon={"short": 10000, "medium": 10000, "long": 10000}
             ),
             eval_interval_events=batch,
             batch_mutations=True,
+            attribution=None if replay else self.telemetry,
             replay=replay,
         )
         self.engine.register_advanced_signals()
@@ -51,7 +56,12 @@ class Runtime:
         for root in roots:
             self.pipeline.register_root(root)
             self._roots.add(root.root_id)
-        self.pipeline.start()
+        self.telemetry.start(roots)
+        try:
+            self.pipeline.start()
+        except BaseException:
+            self.telemetry.close()
+            raise
 
     def _health(self):
         snapshot = self.pipeline.snapshot()
@@ -121,7 +131,10 @@ class Runtime:
                 self._pending.pop(root, None)
 
     def flush(self):
+        changed = self.telemetry.poll() if self.telemetry.enabled else set()
         with self._lock:
+            for root in changed & self._observed:
+                self._pending.setdefault(root, time.monotonic_ns())
             snapshot = self._health()
             for root, clock in list(self._pending.items()):
                 self.engine.evaluate_root(root, clock)
@@ -129,5 +142,8 @@ class Runtime:
             return snapshot
 
     def stop(self):
-        self.pipeline.stop(timeout=60, drain=True)
-        return self.flush()
+        try:
+            self.pipeline.stop(timeout=60, drain=True)
+            return self.flush()
+        finally:
+            self.telemetry.close()

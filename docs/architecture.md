@@ -1,5 +1,9 @@
 # Kuyebiko — System Architecture and Technical Design
 
+The [Phase 6 adapter design](phase-6.md) describes the current optional
+Windows sources and their limits. Service, persistence and UI sections
+below describe the target architecture.
+
 ## 1. Project Overview
 
 ### 1.1 What Kuyebiko Is

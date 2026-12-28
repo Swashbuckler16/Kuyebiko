@@ -9,7 +9,7 @@ import logging
 import threading
 from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
 from kuyebiko.detection.advanced.contracts import (
@@ -51,6 +51,9 @@ from kuyebiko.models.events import EventSource, EventType, FileEvent, TelemetryQ
 from kuyebiko.processing.contracts import EventConsumer
 from kuyebiko.processing.ordering import EventOrderingMetadata
 
+if TYPE_CHECKING:
+    from kuyebiko.collectors.attribution import OptionalTelemetry
+
 logger = logging.getLogger("kuyebiko.detection.engine")
 
 
@@ -67,6 +70,7 @@ class DetectionEngine(EventConsumer):
         correlation_engine: CorrelationEngine | None = None,
         replay: bool = False,
         batch_mutations: bool = False,
+        attribution: "OptionalTelemetry | None" = None,
     ) -> None:
         """Initialize detection engine with correlator, registry, and policies.
 
@@ -103,6 +107,9 @@ class DetectionEngine(EventConsumer):
             )
         )
 
+        if replay and attribution is not None:
+            raise ValueError("Replay cannot use live attribution")
+        self.attribution = attribution
         self.replay = replay
         self._batch_mutations = batch_mutations
         self._roots: dict[str, None] = {}
@@ -370,6 +377,9 @@ class DetectionEngine(EventConsumer):
         if context.degradation_reason:
             deg_reasons.append(context.degradation_reason)
 
+        auxiliary = {}
+        if self.attribution is not None:
+            auxiliary = self.attribution.describe(context)
         det_result = DetectionResult(
             evaluation_id=str(uuid4()),
             root_id=root_id,
@@ -392,6 +402,7 @@ class DetectionEngine(EventConsumer):
             contributing_event_ids=dedup_evidence.unique_event_ids,
             explanation=explanation.summary,
             metadata={
+                **auxiliary,
                 "mode": "replay" if self.replay else "live",
                 "source_health": {
                     cap.value: state.value for cap, state in health.items()

@@ -24,11 +24,21 @@ The benchmark generates synthetic notifications in memory.
 
 ## Current scope
 
-Phase 5.9 connects the native watcher, bounded queue, normalizer and
-multi-horizon detector. All 11 evaluators are registered. Filesystem metadata
-is the only live source, so coverage normally reads 0.25 (one of four source
-types). Process, event-log and discovery records are restricted to fixtures.
-The monitor emits observations without persisting incidents.
+Phase 6 adds optional, read-only Windows event subscriptions. The default
+monitor uses filesystem metadata alone and registers 11 evaluators. Enable
+only the sources you want on the `monitor` command.
+
+| Option | New evidence |
+| --- | --- |
+| `--sysmon-files` | Correlate file creates and deletes with Sysmon PID, process GUID and image name |
+| `--recovery-context` | Inspect selected Sysmon process command lines in memory for recovery interference |
+| `--log-context` | Report Security and System log-clear events at host scope |
+
+These options require existing channel access. Missing sources are reported
+individually. The monitor never installs Sysmon or changes auditing. Host
+observations and file attribution are separate from scoring, so root signal
+coverage remains 0.25. Live discovery and persistent incidents are unavailable.
+See [Phase 6 permissions, data handling and validation](docs/phase-6.md).
 
 The [validation report](docs/phase-5-validation-report.md) covers both
 decision thresholds. Five of ten benign fixtures produced intermediate
@@ -45,6 +55,8 @@ flowchart LR
     N --> H[10 / 60 / 300 second windows]
     H --> D[Signal evaluation and evidence correlation]
     D --> J[JSON console]
+    S[Optional Sysmon file events] --> D
+    L[Optional host observations] --> J
 ```
 
 Each run uses one input mode. See the [processing design](docs/event-processing-architecture.md),

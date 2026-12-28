@@ -5,6 +5,7 @@ recovery catalogs, shadow storage, and backup images, with optional correlation
 of process execution telemetry (e.g. vssadmin, wbadmin, bcdedit).
 """
 
+import ntpath
 import posixpath
 import re
 from typing import Any
@@ -43,16 +44,29 @@ _WEAK_RECOVERY_EXTENSIONS = {
 
 # Suspicious recovery command line regexes
 _RECOVERY_COMMAND_PATTERNS = [
-    re.compile(r"vssadmin(\.exe)?\s+delete\s+shadows", re.IGNORECASE),
+    re.compile(r"vssadmin(\.exe)?\s+delete\s+shadows\b", re.IGNORECASE),
     re.compile(
-        r"wbadmin(\.exe)?\s+delete\s+(catalog|systemstatebackup)", re.IGNORECASE
+        r"wbadmin(\.exe)?\s+delete\s+(catalog|systemstatebackup)\b", re.IGNORECASE
     ),
-    re.compile(r"bcdedit(\.exe)?\s+/set.*recoveryenabled\s+no", re.IGNORECASE),
+    re.compile(r"bcdedit(\.exe)?\s+/set.*recoveryenabled\s+no\b", re.IGNORECASE),
     re.compile(
-        r"bcdedit(\.exe)?\s+/set.*bootstatuspolicy\s+ignoreallfailures", re.IGNORECASE
+        r"bcdedit(\.exe)?\s+/set.*bootstatuspolicy\s+ignoreallfailures\b", re.IGNORECASE
     ),
-    re.compile(r"wmic(\.exe)?\s+shadowcopy\s+delete", re.IGNORECASE),
+    re.compile(r"wmic(\.exe)?\s+shadowcopy\s+delete\b", re.IGNORECASE),
 ]
+
+
+def recovery_command(image_name: str, command: str) -> bool:
+    """Classify a narrow, explicit invocation without retaining its arguments."""
+    match = re.fullmatch(r'\s*(?:"([^"]+)"|(\S+))\s+(.+)', command)
+    if not match:
+        return False
+    token = ntpath.basename(match[1] or match[2]).casefold().removesuffix(".exe")
+    if token != ntpath.basename(image_name).casefold().removesuffix(".exe"):
+        return False
+    return any(
+        pattern.match(token + " " + match[3]) for pattern in _RECOVERY_COMMAND_PATTERNS
+    )
 
 
 class RecoveryInhibitionSignalEvaluator(AdvancedSignalEvaluator):
@@ -146,18 +160,10 @@ class RecoveryInhibitionSignalEvaluator(AdvancedSignalEvaluator):
                 raw_proc, context, ProcessTelemetryEvent
             )
             for p in scoped_proc:
-                if not p.executable_matches():
-                    continue
-                cmd = p.command_line
-                for pattern in _RECOVERY_COMMAND_PATTERNS:
-                    if pattern.match(cmd):
-                        matched_commands.append(
-                            {
-                                "event_id": p.event_id,
-                                "process_name": p.process_name,
-                            }
-                        )
-                        break
+                if recovery_command(p.process_name, p.command_line):
+                    matched_commands.append(
+                        {"event_id": p.event_id, "process_name": p.process_name}
+                    )
 
         proc_count = len(matched_commands)
         strong_evidence_count = strong_fs_count + proc_count
