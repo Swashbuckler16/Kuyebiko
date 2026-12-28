@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import (
 )
 
 from kuyebiko.core.config import KuyebikoSettings, get_settings
+from kuyebiko.storage.schema import migrate
 
 
 class Database:
@@ -36,8 +37,9 @@ class Database:
 
         self.engine: AsyncEngine = create_async_engine(
             database_url,
-            connect_args={"timeout": 30},
-            echo=self.settings.debug,
+            connect_args={"timeout": 3},
+            echo=False,
+            hide_parameters=True,
         )
 
         self._configure_sqlite()
@@ -60,20 +62,17 @@ class Database:
 
             try:
                 cursor.execute("PRAGMA foreign_keys=ON")
-                cursor.execute("PRAGMA busy_timeout=30000")
+                cursor.execute("PRAGMA busy_timeout=3000")
                 cursor.execute("PRAGMA journal_mode=WAL")
-                cursor.execute("PRAGMA synchronous=NORMAL")
+                cursor.execute("PRAGMA synchronous=FULL")
             finally:
                 cursor.close()
 
     async def initialize(self) -> None:
-        """Create the database file and verify connectivity."""
+        """Verify integrity and apply schema migrations atomically."""
 
         async with self.engine.begin() as connection:
-            result = await connection.execute(text("SELECT 1"))
-
-            if result.scalar_one() != 1:
-                raise RuntimeError("Database initialization failed")
+            await migrate(connection)
 
     async def health_check(self) -> bool:
         """Return True if the database is accessible."""

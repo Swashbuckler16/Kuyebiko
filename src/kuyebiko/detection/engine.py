@@ -114,6 +114,7 @@ class DetectionEngine(EventConsumer):
         self.replay = replay
         self._batch_mutations = batch_mutations
         self._roots: dict[str, None] = {}
+        self._evidence_listeners = []
         self._listeners: list[Callable[[DetectionResult], None]] = []
         self._lock = threading.RLock()
         self._latest_results: dict[str, DetectionResult] = {}
@@ -175,6 +176,11 @@ class DetectionEngine(EventConsumer):
                 self._registry.register(sig)
             except ValueError:
                 pass  # already registered
+
+    def add_evidence_listener(self, listener):
+        """Supply the exact observation snapshot to nonblocking storage listeners."""
+        with self._lock:
+            self._evidence_listeners.append(listener)
 
     def add_listener(self, listener: Callable[[DetectionResult], None]) -> None:
         """Subscribe a callable listener for completed DetectionResult notifications."""
@@ -425,15 +431,21 @@ class DetectionEngine(EventConsumer):
             },
         )
 
-        self._notify_result(det_result)
+        self._notify_result(det_result, context)
         return det_result
 
-    def _notify_result(self, result: DetectionResult) -> None:
+    def _notify_result(self, result: DetectionResult, context=None) -> None:
         """Store latest result and notify subscribed listeners."""
         with self._lock:
             self._track(result.root_id)
             self._latest_results[result.root_id] = result
             listeners = list(self._listeners)
+            sinks = list(self._evidence_listeners)
+        for sink in sinks:
+            try:
+                sink(result, context)
+            except Exception:
+                logger.exception("Evidence listener failed")
 
         for listener in listeners:
             try:

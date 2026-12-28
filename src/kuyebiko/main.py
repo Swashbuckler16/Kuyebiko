@@ -1,13 +1,21 @@
 """Local foreground monitor. Only explicitly selected roots are observed."""
 
 import argparse
+import asyncio
+import hashlib
 import json
 import time
+from contextlib import nullcontext
 from pathlib import Path
 
 from kuyebiko.application.runtime import Runtime
 from kuyebiko.collectors.models import MonitoredRoot
 from kuyebiko.collectors.observations import Feed
+from kuyebiko.models.incidents import IncidentStatus
+from kuyebiko.storage.database import Database
+from kuyebiko.storage.export import export_page
+from kuyebiko.storage.incidents import IncidentStore
+from kuyebiko.storage.writer import IncidentWriter
 
 
 def main():
@@ -36,7 +44,41 @@ def main():
     bench = commands.add_parser("benchmark", help="Replay synthetic metadata only")
     bench.add_argument("--events", type=int, default=10000)
     bench.add_argument("--roots", type=int, default=1)
+    monitor.add_argument(
+        "--persist", action="store_true", help="Save local incident history"
+    )
+    incidents = commands.add_parser("incidents")
+    incidents.add_argument(
+        "action",
+        choices=[
+            "list",
+            "gaps",
+            "show",
+            "export",
+            "note",
+            "acknowledge",
+            "investigate",
+            "resolve",
+            "benign",
+        ],
+    )
+    incidents.add_argument("id", nargs="?")
+    incidents.add_argument("--actor")
+    incidents.add_argument("--note", default="")
+    incidents.add_argument("--include-paths", action="store_true")
+    incidents.add_argument("--limit", type=int, default=100)
+    incidents.add_argument("--offset", type=int, default=0)
     args = parser.parse_args()
+    if args.command == "incidents":
+        if (args.action in {"list", "gaps"}) != (args.id is None):
+            parser.error("Supply an incident ID for every action except list and gaps")
+        if args.include_paths and args.action != "export":
+            parser.error("--include-paths applies to export only")
+        try:
+            print(json.dumps(asyncio.run(investigate(args)), indent=2))
+        except (ValueError, KeyError) as exc:
+            parser.error(str(exc))
+        return
     if args.command == "benchmark":
         from kuyebiko.application.benchmark import benchmark
 
@@ -49,7 +91,48 @@ def main():
         feeds.add(Feed.RECOVERY)
     if args.log_context:
         feeds.update((Feed.SYSTEM, Feed.SECURITY))
+    paths = [p.resolve(strict=True) for p in args.folders]
+    writer = nullcontext()
+    if args.persist:
+        db = Database()
+        if any(db.database_path.is_relative_to(p) for p in paths):
+            parser.error("Store the incident database outside monitored folders")
+        writer = IncidentWriter(IncidentStore(db))
+    with writer as sink:
+        monitor_roots(args, feeds, paths, sink)
+
+
+async def investigate(args):
+    db = Database()
+    store = IncidentStore(db)
+    try:
+        await db.initialize()
+        if args.action == "gaps":
+            return await store.gaps(args.limit, args.offset)
+        if args.action == "list":
+            return await store.list_incidents(args.limit, args.offset)
+        if args.action in ("show", "export"):
+            data = await store.timeline(args.id, args.limit, args.offset)
+            if args.action == "export":
+                return export_page(data, include_paths=args.include_paths)
+            return data
+        status = {
+            "acknowledge": IncidentStatus.ACKNOWLEDGED,
+            "investigate": IncidentStatus.INVESTIGATING,
+            "resolve": IncidentStatus.RESOLVED,
+            "benign": IncidentStatus.FALSE_POSITIVE,
+            "note": None,
+        }[args.action]
+        await store.change(args.id, args.actor or "", status, args.note)
+        return {"id": args.id, "action": args.action}
+    finally:
+        await db.close()
+
+
+def monitor_roots(args, feeds, paths, sink):
     runtime = Runtime(feeds=feeds)
+    if sink:
+        runtime.engine.add_evidence_listener(sink.submit)
 
     def emit(result):
         output = result.model_dump(
@@ -84,9 +167,13 @@ def main():
     runtime.engine.add_listener(emit)
     roots = [
         MonitoredRoot(
-            root_id=f"root-{i}", path=p.resolve(strict=True), recursive=args.recursive
+            root_id=hashlib.sha256(str(p).encode()).hexdigest()
+            if sink
+            else f"root-{i}",
+            path=p,
+            recursive=args.recursive,
         )
-        for i, p in enumerate(args.folders, 1)
+        for i, p in enumerate(paths, 1)
     ]
     runtime.start(roots)
     previous = None

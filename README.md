@@ -17,7 +17,11 @@ python -m venv .venv
 ```
 
 Replace the example path with an existing folder. Recursion is opt-in.
-Multiple paths are assigned root-1, root-2 and so on in command order.
+In memory, paths are assigned root-1, root-2 and so on in command order.
+Add `--persist` to store incidents with stable folder identifiers. Keep the
+database outside monitored folders. Run `kuyebiko incidents list` to review
+saved cases. See [Phase 8 operations and privacy](docs/phase-8.md) for
+retention, investigation and redacted export.
 Press Ctrl+C to drain the queue and stop. The console prints JSON health
 changes and evaluations. Output may include local filenames in explanations.
 The benchmark generates synthetic notifications in memory.
@@ -43,7 +47,7 @@ only the sources you want on the `monitor` command.
 These options require existing channel access. Missing sources are reported
 individually. The monitor never installs Sysmon or changes auditing. Host
 observations and file attribution are separate from scoring, so root signal
-coverage remains 0.25. Live discovery and persistent incidents are unavailable.
+coverage remains 0.25. Live discovery remains unavailable.
 See [Phase 6 permissions, data handling and validation](docs/phase-6.md).
 
 The [validation report](docs/phase-5-validation-report.md) covers both
