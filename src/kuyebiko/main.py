@@ -8,9 +8,13 @@ import time
 from contextlib import nullcontext
 from pathlib import Path
 
+from kuyebiko.application.agent import control, host
 from kuyebiko.application.runtime import Runtime
 from kuyebiko.collectors.models import MonitoredRoot
 from kuyebiko.collectors.observations import Feed
+from kuyebiko.core.config import get_settings
+from kuyebiko.integrity.ledger import verify
+from kuyebiko.integrity.manifest import check, inventory
 from kuyebiko.models.incidents import IncidentStatus
 from kuyebiko.storage.database import Database
 from kuyebiko.storage.export import export_page
@@ -47,6 +51,17 @@ def main():
     monitor.add_argument(
         "--persist", action="store_true", help="Save local incident history"
     )
+    monitor.add_argument(
+        "--agent",
+        type=Path,
+        metavar="MANIFEST",
+        help="Run a persistent independent host with a trusted manifest",
+    )
+    agent = commands.add_parser("agent")
+    agent.add_argument("action", choices=["status", "history", "stop"])
+    integrity = commands.add_parser("integrity")
+    integrity.add_argument("action", choices=["inventory", "verify", "history"])
+    integrity.add_argument("manifest", nargs="?", type=Path)
     incidents = commands.add_parser("incidents")
     incidents.add_argument(
         "action",
@@ -69,6 +84,25 @@ def main():
     incidents.add_argument("--limit", type=int, default=100)
     incidents.add_argument("--offset", type=int, default=0)
     args = parser.parse_args()
+    if args.command == "agent":
+        path = get_settings().database_path.expanduser().resolve()
+        output = control(path, args.action)
+        print(json.dumps(output, indent=2))
+        if output["state"] in {"absent", "stale", "failed", "degraded"}:
+            raise SystemExit(1)
+        return
+    if args.command == "integrity":
+        if (args.action == "verify") != bool(args.manifest):
+            parser.error("Only verify requires a manifest")
+        if args.action == "inventory":
+            output = inventory()
+        elif args.action == "verify":
+            check(args.manifest)
+            output = {"manifest": "verified"}
+        else:
+            output = asyncio.run(verify_history())
+        print(json.dumps(output, indent=2))
+        return
     if args.command == "incidents":
         if (args.action in {"list", "gaps"}) != (args.id is None):
             parser.error("Supply an incident ID for every action except list and gaps")
@@ -93,13 +127,31 @@ def main():
         feeds.update((Feed.SYSTEM, Feed.SECURITY))
     paths = [p.resolve(strict=True) for p in args.folders]
     writer = nullcontext()
-    if args.persist:
+    service = nullcontext()
+    if args.persist or args.agent:
         db = Database()
         if any(db.database_path.is_relative_to(p) for p in paths):
             parser.error("Store the incident database outside monitored folders")
         writer = IncidentWriter(IncidentStore(db))
-    with writer as sink:
-        monitor_roots(args, feeds, paths, sink)
+        if args.agent:
+            service = host(db.database_path, args.agent)
+    with service as agent, writer as sink:
+        monitor_roots(args, feeds, paths, sink, agent)
+
+
+async def verify_history():
+    db = Database()
+    if not db.database_path.is_file():
+        raise FileNotFoundError("Missing incident database")
+    try:
+        async with db.engine.connect() as conn:
+            await conn.exec_driver_sql("BEGIN")
+            if (await conn.exec_driver_sql("PRAGMA user_version")).scalar_one() != 2:
+                raise RuntimeError("Initialize the incident schema before verification")
+            count, head, _ = await verify(conn)
+            return dict(checkpoints=count, head=head)
+    finally:
+        await db.close()
 
 
 async def investigate(args):
@@ -129,7 +181,7 @@ async def investigate(args):
         await db.close()
 
 
-def monitor_roots(args, feeds, paths, sink):
+def monitor_roots(args, feeds, paths, sink, agent=None):
     runtime = Runtime(feeds=feeds)
     if sink:
         runtime.engine.add_evidence_listener(sink.submit)
@@ -182,6 +234,8 @@ def monitor_roots(args, feeds, paths, sink):
         while True:
             status = runtime.flush()
             sources = runtime.telemetry.snapshot()
+            if agent and agent.tick(status, sources, sink):
+                break
             summary = {
                 k: (s["health"], s["error"], s["gaps"], s["rejected"])
                 for k, s in sources.items()

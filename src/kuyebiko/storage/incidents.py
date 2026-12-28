@@ -10,6 +10,7 @@ from sqlalchemy import text
 from kuyebiko.detection.context import DetectionContext
 from kuyebiko.detection.models import DetectionResult
 from kuyebiko.detection.risk import RiskDecision
+from kuyebiko.integrity.ledger import append, fingerprint, verify
 from kuyebiko.models.incidents import IncidentStatus
 from kuyebiko.storage.database import Database
 
@@ -101,7 +102,12 @@ class IncidentStore:
     async def transaction(self, write=False):
         async with self.db.engine.begin() as conn:
             await conn.exec_driver_sql("BEGIN IMMEDIATE" if write else "BEGIN")
+            seq, previous, state = await verify(conn)
             yield conn
+            if write:
+                current = await fingerprint(conn)
+                if current != state:
+                    await append(conn, seq + 1, previous, current)
 
     async def record(
         self, result: DetectionResult, context: DetectionContext | None

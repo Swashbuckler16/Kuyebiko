@@ -23,6 +23,7 @@ class IncidentWriter:
         self.failures = 0
         self.dropped = 0
         self.error = None
+        self.last_error = None
         self.thread = Thread(target=self._worker, name="incident-writer")
 
     def __enter__(self):
@@ -56,6 +57,7 @@ class IncidentWriter:
             asyncio.run(self._run())
         except Exception as exc:
             self.error = exc
+            self.last_error = type(exc).__name__
             log.error("Incident writer stopped (%s)", type(exc).__name__)
         finally:
             self.ready.set()
@@ -65,6 +67,7 @@ class IncidentWriter:
             await self.store.db.initialize()
             self.ready.set()
             cleanup = 0
+            verify_due = 0
             while not self.stopping.is_set() or not self.queue.empty():
                 try:
                     if time.monotonic() >= cleanup:
@@ -72,12 +75,17 @@ class IncidentWriter:
                         counts = await self.store.cleanup(datetime.now(UTC))
                         if max(counts.values()) >= 1000:
                             cleanup = time.monotonic() + 1
+                    if time.monotonic() >= verify_due:
+                        verify_due = time.monotonic() + 60
+                        async with self.store.transaction():
+                            pass
                     if self.queue.empty():
                         await asyncio.sleep(0.05)
                     else:
                         await self.store.record(*self.queue.get_nowait())
                 except Exception as exc:
                     self.failures += 1
+                    self.last_error = type(exc).__name__
                     log.error("Storage operation failed (%s)", type(exc).__name__)
         finally:
             await self.store.db.close()

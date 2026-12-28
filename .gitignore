@@ -73,6 +73,8 @@ htmlcov/
 *.db
 *.db-shm
 *.db-wal
+*.agent.lock
+*.db-journal
 data/
 data/local/
 logs/

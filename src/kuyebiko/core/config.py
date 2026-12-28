@@ -29,8 +29,8 @@ class KuyebikoSettings(BaseSettings):
     event_queue_size: int = Field(default=10000, ge=100, le=1000000)
 
     # Data retention
-    raw_event_retention_days: int = Field(default=14, ge=1)
-    incident_retention_days: int = Field(default=90, ge=1)
+    raw_event_retention_days: int = Field(default=14, ge=1, le=36500)
+    incident_retention_days: int = Field(default=90, ge=1, le=36500)
 
     # Logging
     log_level: Literal[

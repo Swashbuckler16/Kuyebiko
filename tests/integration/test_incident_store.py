@@ -170,7 +170,7 @@ def test_migration_copy_and_failed_ddl(tmp_path):
     run(tmp_path, exercise)
     with sqlite3.connect(dest) as c:
         assert c.execute("SELECT * FROM prior").fetchone() == ("keep",)
-        assert c.execute("PRAGMA user_version").fetchone() == (1,)
+        assert c.execute("PRAGMA user_version").fetchone() == (2,)
         c.execute("PRAGMA user_version=99")
     c.close()
     with pytest.raises(RuntimeError, match="Unsupported"):

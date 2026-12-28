@@ -28,6 +28,14 @@ The benchmark generates synthetic notifications in memory.
 
 ## Current scope
 
+[Phase 9 agent operation and integrity](docs/phase-9.md) adds an independent
+user-mode host. Run `kuyebiko monitor "C:\YourFolder" --agent integrity-manifest.json`
+from a trusted checkout to enable persistent monitoring. Use
+`kuyebiko agent status` and `kuyebiko agent stop` in another terminal.
+The host checks package hashes and records heartbeat gaps. Persistent
+incident history uses transactional checkpoints. Back up existing databases
+before the automatic schema 2 migration.
+
 [Phase 7 risk scoring and validation](docs/phase-7.md) adds a versioned
 `risk` object to each evaluation. Use its gated severity for triage. For
 example, a synthetic bulk import scored 60 but stayed Low because the
@@ -93,7 +101,7 @@ for planned release objectives.
 | 6 | Trusted process attribution and recovery telemetry |
 | 7 | Risk scoring and confidence calibration |
 | 8 | Incident management and persistence |
-| 9 | Windows service and integrity |
+| 9 | Independent user-mode agent, heartbeat and integrity checks |
 | 10 | Desktop investigation interface |
 | 11 | Isolated simulator |
 | 12 | Held-out benchmarks |

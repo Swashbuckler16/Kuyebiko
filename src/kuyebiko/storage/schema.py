@@ -2,7 +2,9 @@
 
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-VERSION = 1
+from kuyebiko.integrity.ledger import baseline, verify
+
+VERSION = 2
 DDL = (
     """CREATE TABLE roots(root TEXT PRIMARY KEY NOT NULL)""",
     """CREATE TABLE incidents(
@@ -55,14 +57,18 @@ async def migrate(conn: AsyncConnection) -> None:
     # Explicit BEGIN includes DDL even with sqlite3's legacy transaction mode.
     await conn.exec_driver_sql("BEGIN IMMEDIATE")
     version = (await conn.exec_driver_sql("PRAGMA user_version")).scalar_one()
-    if version not in (0, VERSION):
+    if version not in (0, 1, VERSION):
         raise RuntimeError("Unsupported incident schema")
     if (await conn.exec_driver_sql("PRAGMA integrity_check")).scalars().all() != ["ok"]:
         raise RuntimeError("Database integrity check failed")
     if version == 0:
         for statement in DDL:
             await conn.exec_driver_sql(statement)
+    if version < 2:
+        await baseline(conn)
         await conn.exec_driver_sql(f"PRAGMA user_version={VERSION}")
+    else:
+        await verify(conn)
     if (await conn.exec_driver_sql("PRAGMA foreign_key_check")).first():
         raise RuntimeError("Broken incident references")
     for table in ("roots", "incidents", "evaluations", "evidence", "links", "audit"):

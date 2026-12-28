@@ -43,6 +43,7 @@ class Status(BaseModel):
     error: int | str | None = None
     rejected: int = 0
     gaps: int = 0
+    retries: int = 0
     last_poll_ns: int | None = None
 
 
@@ -76,6 +77,8 @@ class OptionalTelemetry:
 
     def _open(self, feed, clock):
         state = self.status[feed]
+        if feed in self._retry:
+            state.retries += 1
         try:
             self._readers[feed] = self.factory(*subscription_spec(feed))
             state.health = SourceHealth.UNKNOWN

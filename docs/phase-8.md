@@ -75,7 +75,8 @@ active and does not securely erase SQLite pages.
 
 ## Schema and recovery
 
-Version 1 uses SQLAlchemy async connections with explicit SQLite transactions.
+[Phase 9](phase-9.md) upgrades version 1 to schema 2 with incident checkpoints.
+The original version 1 uses SQLAlchemy async connections with explicit SQLite transactions.
 `PRAGMA user_version` 0 upgrades atomically. Initialization checks integrity
 and foreign keys, and rejects unsupported versions or migration conflicts.
 Stop monitoring and back up the database with its sidecars before upgrades.
