@@ -2,6 +2,8 @@
 
 from datetime import UTC, datetime
 
+from tests.fixtures import fixture_event
+
 from kuyebiko.detection.context import DetectionContext
 from kuyebiko.detection.models import (
     SignalFamily,
@@ -17,11 +19,9 @@ from kuyebiko.detection.signals.extension_convergence import (
 from kuyebiko.detection.signals.rename_ratio import RenameRatioSignalEvaluator
 from kuyebiko.detection.window import RootSlidingWindow
 from kuyebiko.models.events import (
-    CorrelationProvenanceType,
     EventSource,
     EventType,
     FileEvent,
-    sign_provenance_payload,
 )
 
 
@@ -55,7 +55,7 @@ def _make_context(
 def test_burst_write_insufficient_events():
     evaluator = BurstWriteSignalEvaluator(threshold=10.0, min_events=15)
     events = [
-        FileEvent(
+        fixture_event(
             event_id=f"e_{i}",
             root_id="root-1",
             file_path=f"f_{i}.txt",
@@ -74,7 +74,7 @@ def test_burst_write_single_file_repeated_no_trigger():
     evaluator = BurstWriteSignalEvaluator(threshold=10.0, min_events=10)
     # 20 writes to the exact same file
     events = [
-        FileEvent(
+        fixture_event(
             event_id=f"e_{i}",
             root_id="root-1",
             file_path="huge_database.db",
@@ -99,7 +99,7 @@ def test_burst_write_positive_trigger():
     )
     # 15 writes across 15 distinct files within 5 seconds -> 3 ops/sec
     events = [
-        FileEvent(
+        fixture_event(
             event_id=f"e_{i}",
             root_id="root-1",
             file_path=f"important_doc_{i}.docx",
@@ -128,7 +128,7 @@ def test_rename_ratio_insufficient_or_normal():
     events = []
     for i in range(8):
         events.append(
-            FileEvent(
+            fixture_event(
                 event_id=f"w_{i}",
                 root_id="root-1",
                 file_path=f"f_{i}.txt",
@@ -139,7 +139,7 @@ def test_rename_ratio_insufficient_or_normal():
         )
     for i in range(2):
         events.append(
-            FileEvent(
+            fixture_event(
                 event_id=f"r_{i}",
                 root_id="root-1",
                 file_path=f"r_{i}.bak",
@@ -148,11 +148,7 @@ def test_rename_ratio_insufficient_or_normal():
                 new_path=f"r_{i}.bak",
                 monotonic_ns=1_000,
                 source=EventSource.WINDOWS_WATCHER,
-                correlation_provenance=sign_provenance_payload(
-                    CorrelationProvenanceType.PHASE3_CORRELATOR,
-                    f"r_{i}.txt",
-                    f"r_{i}.bak",
-                ),
+                correlation_provenance="phase3_correlator:fixture",
             )
         )
 
@@ -167,7 +163,7 @@ def test_rename_ratio_positive_trigger():
     events = []
     for i in range(2):
         events.append(
-            FileEvent(
+            fixture_event(
                 event_id=f"w_{i}",
                 root_id="root-1",
                 file_path=f"f_{i}.txt",
@@ -178,7 +174,7 @@ def test_rename_ratio_positive_trigger():
         )
     for i in range(8):
         events.append(
-            FileEvent(
+            fixture_event(
                 event_id=f"r_{i}",
                 root_id="root-1",
                 file_path=f"file_{i}.encrypted",
@@ -187,11 +183,7 @@ def test_rename_ratio_positive_trigger():
                 new_path=f"file_{i}.encrypted",
                 monotonic_ns=1_000,
                 source=EventSource.WINDOWS_WATCHER,
-                correlation_provenance=sign_provenance_payload(
-                    CorrelationProvenanceType.PHASE3_CORRELATOR,
-                    f"file_{i}.txt",
-                    f"file_{i}.encrypted",
-                ),
+                correlation_provenance="phase3_correlator:fixture",
             )
         )
 
@@ -214,7 +206,7 @@ def test_delete_ratio_evaluation():
     events = []
     for i in range(2):
         events.append(
-            FileEvent(
+            fixture_event(
                 event_id=f"m_{i}",
                 root_id="root-1",
                 file_path=f"doc_{i}.txt",
@@ -225,7 +217,7 @@ def test_delete_ratio_evaluation():
         )
     for i in range(6):
         events.append(
-            FileEvent(
+            fixture_event(
                 event_id=f"d_{i}",
                 root_id="root-1",
                 file_path=f"deleted_{i}.pdf",
@@ -251,7 +243,7 @@ def test_directory_traversal_diversity():
     # Events in 5 distinct directories
     dirs = ["finance", "hr", "engineering", "legal", "personal"]
     events = [
-        FileEvent(
+        fixture_event(
             event_id=f"e_{i}",
             root_id="root-1",
             file_path=f"{d}/doc.txt",
@@ -280,8 +272,9 @@ def test_extension_convergence_trigger():
     # 4 distinct original extensions (.docx, .pdf, .xlsx, .jpg) all renamed to .locked
     orig_exts = ["docx", "pdf", "xlsx", "jpg"]
     events = [
-        FileEvent(
+        fixture_event(
             event_id=f"ren_{i}",
+            correlation_provenance="phase3_correlator:fixture",
             root_id="root-1",
             file_path=f"doc_{i}.locked",
             event_type=EventType.RENAMED,
@@ -313,7 +306,7 @@ def test_extension_convergence_negative_diverse_targets():
         ("d.xls", "d.csv"),
     ]
     events = [
-        FileEvent(
+        fixture_event(
             event_id=f"ren_{i}",
             root_id="root-1",
             file_path=target,
@@ -322,11 +315,7 @@ def test_extension_convergence_negative_diverse_targets():
             new_path=target,
             monotonic_ns=1_000,
             source=EventSource.WINDOWS_WATCHER,
-            correlation_provenance=sign_provenance_payload(
-                CorrelationProvenanceType.PHASE3_CORRELATOR,
-                src,
-                target,
-            ),
+            correlation_provenance="phase3_correlator:fixture",
         )
         for i, (src, target) in enumerate(pairs)
     ]
@@ -340,7 +329,7 @@ def test_rename_ratio_rejects_identical_paths_and_directory_renames():
     evaluator = RenameRatioSignalEvaluator(threshold=0.50, min_renames=3, min_events=5)
     # 5 rename events, but all have old_path == new_path or is_directory=True
     events = [
-        FileEvent(
+        fixture_event(
             event_id="r1",
             root_id="root-1",
             file_path="same.txt",
@@ -349,13 +338,9 @@ def test_rename_ratio_rejects_identical_paths_and_directory_renames():
             new_path="same.txt",
             monotonic_ns=1_000,
             source=EventSource.WINDOWS_WATCHER,
-            correlation_provenance=sign_provenance_payload(
-                CorrelationProvenanceType.PHASE3_CORRELATOR,
-                "same.txt",
-                "same.txt",
-            ),
+            correlation_provenance="phase3_correlator:fixture",
         ),
-        FileEvent(
+        fixture_event(
             event_id="r2",
             root_id="root-1",
             file_path="subfolder",
@@ -365,13 +350,9 @@ def test_rename_ratio_rejects_identical_paths_and_directory_renames():
             is_directory=True,
             monotonic_ns=1_000,
             source=EventSource.WINDOWS_WATCHER,
-            correlation_provenance=sign_provenance_payload(
-                CorrelationProvenanceType.PHASE3_CORRELATOR,
-                "oldfolder",
-                "subfolder",
-            ),
+            correlation_provenance="phase3_correlator:fixture",
         ),
-        FileEvent(
+        fixture_event(
             event_id="r3",
             root_id="root-1",
             file_path="file3.txt",
@@ -379,7 +360,7 @@ def test_rename_ratio_rejects_identical_paths_and_directory_renames():
             monotonic_ns=1_000,
             source=EventSource.WINDOWS_WATCHER,
         ),
-        FileEvent(
+        fixture_event(
             event_id="r4",
             root_id="root-1",
             file_path="file4.txt",
@@ -387,7 +368,7 @@ def test_rename_ratio_rejects_identical_paths_and_directory_renames():
             monotonic_ns=1_000,
             source=EventSource.WINDOWS_WATCHER,
         ),
-        FileEvent(
+        fixture_event(
             event_id="r5",
             root_id="root-1",
             file_path="file5.txt",

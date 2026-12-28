@@ -145,6 +145,8 @@ def test_benign_indexer_does_not_trigger():
             operation="enumerate",
             process_id=1010,
             process_name="SearchIndexer.exe",
+            identity_verified=True,
+            process_start_ns=1,
             monotonic_ns=now_ns - 1_000_000_000 + i * 10_000,
         )
         for i in range(20)
@@ -210,6 +212,8 @@ def test_concurrent_benign_indexer_does_not_mask_suspicious_discovery():
             operation="enumerate",
             process_id=1010,
             process_name="SearchIndexer.exe",
+            identity_verified=True,
+            process_start_ns=1,
             monotonic_ns=now_ns - 1_000_000_000 + i * 1_000,
         )
         for i in range(50)

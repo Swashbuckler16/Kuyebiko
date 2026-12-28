@@ -27,6 +27,16 @@ _BENIGN_DISCOVERY_PROCESSES = {
 }
 
 
+def verified_indexer(event: DiscoveryTelemetryEvent) -> bool:
+    return (
+        event.identity_verified
+        and event.process_id is not None
+        and event.process_start_ns is not None
+        and event.process_start_ns <= event.monotonic_ns
+        and (event.process_name or "").casefold() in _BENIGN_DISCOVERY_PROCESSES
+    )
+
+
 class FilesystemDiscoverySignalEvaluator(AdvancedSignalEvaluator):
     """Detects rapid directory discovery and enumeration under MITRE ATT&CK T1083."""
 
@@ -75,7 +85,7 @@ class FilesystemDiscoverySignalEvaluator(AdvancedSignalEvaluator):
         )
 
         scoped_discovery_events, rejected_discovery = self.scope_auxiliary_telemetry(
-            raw_discovery_events, context
+            raw_discovery_events, context, DiscoveryTelemetryEvent
         )
 
         proc_cap_available = self.is_capability_available(
@@ -108,10 +118,12 @@ class FilesystemDiscoverySignalEvaluator(AdvancedSignalEvaluator):
 
         # Group discovery events per process to ensure benign processes
         # (e.g. SearchIndexer) cannot mask concurrent suspicious discovery.
-        events_by_proc: dict[str, list[DiscoveryTelemetryEvent]] = {}
+        events_by_proc = {}
         for de in scoped_discovery_events:
             proc_key = de.process_name.lower() if de.process_name else "<unattributed>"
-            events_by_proc.setdefault(proc_key, []).append(de)
+            events_by_proc.setdefault(
+                (proc_key, de.process_id, de.process_start_ns, verified_indexer(de)), []
+            ).append(de)
 
         offending_procs: list[dict[str, Any]] = []
         benign_suppressed_procs: list[str] = []
@@ -119,11 +131,10 @@ class FilesystemDiscoverySignalEvaluator(AdvancedSignalEvaluator):
 
         max_offending_rate = 0.0
 
-        for proc_name, procevents in events_by_proc.items():
+        for (proc_name, _pid, _start, is_benign), procevents in events_by_proc.items():
             proc_dirs = {de.target_directory for de in procevents}
             proc_dir_count = len(proc_dirs)
             proc_rate = proc_dir_count / window_duration
-            is_benign = proc_name in _BENIGN_DISCOVERY_PROCESSES
 
             if proc_dir_count >= self._min_directories and proc_rate >= self.threshold:
                 if is_benign:
@@ -142,9 +153,7 @@ class FilesystemDiscoverySignalEvaluator(AdvancedSignalEvaluator):
 
         # Check aggregate non-benign discovery across un-attributed/non-benign processes
         non_benign_events = [
-            de
-            for de in scoped_discovery_events
-            if (de.process_name or "").lower() not in _BENIGN_DISCOVERY_PROCESSES
+            de for de in scoped_discovery_events if not verified_indexer(de)
         ]
         non_benign_dirs = {de.target_directory for de in non_benign_events}
         non_benign_rate = len(non_benign_dirs) / window_duration
@@ -194,7 +203,8 @@ class FilesystemDiscoverySignalEvaluator(AdvancedSignalEvaluator):
             "filesystem_read_access": "evidence_observed",
             "process_execution": (
                 "evidence_observed"
-                if any(de.process_name for de in scoped_discovery_events)
+                if proc_cap_available
+                and any(de.process_name for de in scoped_discovery_events)
                 else ("clean" if proc_cap_available else "unavailable")
             ),
         }

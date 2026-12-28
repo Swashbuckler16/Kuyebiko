@@ -21,27 +21,12 @@ from kuyebiko.detection.models import SignalFamily, SignalResult
 from kuyebiko.models.events import EventType
 
 # Critical event log and forensic paths targeted by ransomware
-_CRITICAL_LOG_PATTERNS = (
-    "winevt/logs",
-    "security.evtx",
-    "system.evtx",
-    "application.evtx",
-    "$logfile",
-    "$usnjrnl",
-    "kuyebiko.db",
-    "kuyebiko.log",
-)
-
 _COMMAND_CLEAR_PATTERNS = [
-    re.compile(r"wevtutil(\.exe)?\s+(cl|clear-log)", re.IGNORECASE),
-    re.compile(r"clear-eventlog", re.IGNORECASE),
+    re.compile(r"wevtutil(\.exe)?\s+(cl|clear-log)\b", re.IGNORECASE),
     re.compile(r"fsutil(\.exe)?\s+usn\s+deletejournal", re.IGNORECASE),
 ]
 
-_CRITICAL_EVENT_CODES = {
-    1102,  # The audit log was cleared (Security)
-    104,  # The log file was cleared (System)
-}
+_LOG_CHANNELS = {1102: "security", 104: "system"}
 
 
 class IndicatorRemovalSignalEvaluator(AdvancedSignalEvaluator):
@@ -91,17 +76,16 @@ class IndicatorRemovalSignalEvaluator(AdvancedSignalEvaluator):
                 continue
 
             path_norm = e.file_path.lower().replace("\\", "/")
-            _, ext = posixpath.splitext(path_norm)
-
-            is_target_log = False
-            if ext == ".evtx":
-                # Check if it's benign archive rotation vs primary log deletion
-                filename = posixpath.basename(path_norm)
-                if not filename.startswith("archive-"):
-                    is_target_log = True
-            elif any(pat in path_norm for pat in _CRITICAL_LOG_PATTERNS):
-                is_target_log = True
-
+            filename = posixpath.basename(path_norm)
+            is_target_log = (
+                ("/" + posixpath.dirname(path_norm)).endswith("/winevt/logs")
+                and filename in {"security.evtx", "system.evtx", "application.evtx"}
+            ) or path_norm in {
+                "$logfile",
+                "$extend/$usnjrnl",
+                "kuyebiko.db",
+                "kuyebiko.log",
+            }
             if is_target_log:
                 evidence_events.append(e)
 
@@ -119,11 +103,18 @@ class IndicatorRemovalSignalEvaluator(AdvancedSignalEvaluator):
                 "event_log_events", []
             )
             scoped_el, rejected_event_logs = self.scope_auxiliary_telemetry(
-                raw_event_logs, context
+                raw_event_logs, context, EventLogTelemetryEvent
             )
             for el in scoped_el:
-                if el.event_code in _CRITICAL_EVENT_CODES:
+                if (
+                    el.provider_name.casefold() == "microsoft-windows-eventlog"
+                    and _LOG_CHANNELS.get(el.event_code) == el.channel.casefold()
+                ):
                     matched_event_logs.append(el)
+                elif el.event_code in _LOG_CHANNELS:
+                    rejected_event_logs.append(
+                        {"event_id": el.event_id, "reason": "provider_or_channel"}
+                    )
 
         event_log_count = len(matched_event_logs)
 
@@ -139,11 +130,11 @@ class IndicatorRemovalSignalEvaluator(AdvancedSignalEvaluator):
                 "process_events", []
             )
             scoped_proc, rejected_procs = self.scope_auxiliary_telemetry(
-                raw_proc, context
+                raw_proc, context, ProcessTelemetryEvent
             )
             for pe in scoped_proc:
                 for pattern in _COMMAND_CLEAR_PATTERNS:
-                    if pattern.search(pe.command_line):
+                    if pe.executable_matches() and pattern.match(pe.command_line):
                         matched_proc_commands.append(pe)
                         break
 

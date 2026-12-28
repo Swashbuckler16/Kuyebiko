@@ -9,12 +9,11 @@ from kuyebiko.collectors.rename_correlator import (
 )
 from kuyebiko.core.exceptions import NormalizationError
 from kuyebiko.models.events import (
-    CorrelationProvenanceType,
     EventSource,
     EventType,
     FileEvent,
     TelemetryQuality,
-    sign_provenance_payload,
+    sign_rename,
 )
 
 logger = logging.getLogger("kuyebiko.collectors.normalizer")
@@ -150,7 +149,7 @@ class EventNormalizer:
         seq = self._next_sequence()
 
         try:
-            return FileEvent(
+            event = FileEvent(
                 event_id=str(uuid4()),
                 root_id=correlated.root_id,
                 file_path=correlated.new_path,
@@ -163,12 +162,9 @@ class EventNormalizer:
                 source=self._source,
                 sequence_number=seq,
                 quality=quality,
-                correlation_provenance=sign_provenance_payload(
-                    CorrelationProvenanceType.PHASE3_CORRELATOR,
-                    correlated.old_path,
-                    correlated.new_path,
-                ),
             )
+            event.correlation_provenance = sign_rename(event)
+            return event
         except Exception as err:
             logger.error("Failed to construct normalized rename FileEvent: %s", err)
             raise NormalizationError(

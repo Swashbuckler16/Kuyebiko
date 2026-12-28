@@ -107,7 +107,10 @@ def test_eviction_recovery_requires_healthy_watcher():
     assert "watcher_buffer_overflow" in ctx_unhealthy_watcher.degradation_reason
     assert "root_previously_evicted" in ctx_unhealthy_watcher.degradation_reason
 
-    # Once watcher recovers to healthy, root eviction recovers too!
+    # A status flip cannot establish continuous observation.
+    assert correlator.get_context("r1", t_eval).is_telemetry_degraded
+    correlator.attest_observation("r1", t_eval, t_eval + 11_000_000_000)
+    t_eval += 11_000_000_000
     ctx_healthy = correlator.get_context(
         "r1",
         now_monotonic_ns=t_eval,
@@ -174,7 +177,9 @@ def test_independent_tracking_and_partial_recovery():
     assert "sliding_window_capacity_dropped:2" in ctx_partial.degradation_reason
     assert "retrograde_events_dropped:1" in ctx_partial.degradation_reason
 
-    # Full recovery: Advance clock past 10s window horizon
+    correlator.attest_observation(
+        root, base_ns + 1_000_000_000, base_ns + 11_000_000_000
+    )
     ctx_full = correlator.get_context(
         root,
         now_monotonic_ns=base_ns + 11_000_000_000,

@@ -113,7 +113,9 @@ class DataDestructionSignalEvaluator(AdvancedSignalEvaluator):
         for e in deleted_events:
             d = posixpath.dirname(e.file_path)
             parts = [p.lower() for p in d.replace("\\", "/").split("/")]
-            if any(part in _BENIGN_CLEANUP_DIRS for part in parts):
+            if parts[0] in _BENIGN_CLEANUP_DIRS and posixpath.splitext(e.file_path)[
+                1
+            ].lower() in {".tmp", ".pyc", ".cache", ".obj", ".o", ".pdb"}:
                 benign_events.append(e)
             else:
                 non_benign_events.append(e)

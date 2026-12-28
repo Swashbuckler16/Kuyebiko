@@ -44,51 +44,40 @@ def test_native_watcher_file_crud_lifecycle(tmp_path: Path):
 
     watcher = WindowsDirectoryWatcher(root=root, callback=lambda n: events.append(n))
     watcher.start()
-    time.sleep(0.15)  # Allow watcher worker to establish ReadDirectoryChangesW
+
+    def expect(action, path, start):
+        deadline = time.monotonic() + 3
+        while time.monotonic() < deadline:
+            if any(
+                e.action == action and e.relative_path == path.name
+                for e in events[start:]
+            ):
+                return
+            time.sleep(0.01)
+        pytest.fail(f"Missing {action.name} for {path.name}: {events[start:]}")
 
     try:
-        # 1. Create a file
-        test_file = tmp_path / "lifecycle_doc.txt"
-        test_file.write_text("initial content", encoding="utf-8")
-        assert wait_for_events(events, 1), "Did not receive ADDED event"
-        assert any(
-            e.action == WindowsFileAction.ADDED
-            and "lifecycle_doc.txt" in e.relative_path
-            for e in events
-        )
-
-        # 2. Modify the file
-        current_count = len(events)
-        test_file.write_text("updated content modifying file", encoding="utf-8")
-        assert wait_for_events(events, current_count + 1), "Did not receive MODIFIED"
-        assert any(
-            e.action == WindowsFileAction.MODIFIED
-            and "lifecycle_doc.txt" in e.relative_path
-            for e in events[current_count:]
-        )
-
-        # 3. Rename the file
-        current_count = len(events)
-        renamed_file = tmp_path / "renamed_doc.txt"
-        test_file.rename(renamed_file)
-        assert wait_for_events(events, current_count + 1), "Did not receive rename"
-        # Windows reports renames as RENAMED_OLD_NAME and/or RENAMED_NEW_NAME
-        rename_actions = {
-            WindowsFileAction.RENAMED_OLD_NAME,
-            WindowsFileAction.RENAMED_NEW_NAME,
-        }
-        assert any(e.action in rename_actions for e in events[current_count:])
-
-        # 4. Delete the file
-        current_count = len(events)
-        renamed_file.unlink()
-        assert wait_for_events(events, current_count + 1), "Did not receive REMOVED"
-        assert any(
-            e.action == WindowsFileAction.REMOVED
-            and "renamed_doc.txt" in e.relative_path
-            for e in events[current_count:]
-        )
-
+        # Confirm a read is armed before starting the lifecycle assertions.
+        probe = tmp_path / "ready.tmp"
+        deadline = time.monotonic() + 3
+        while not any(e.relative_path == probe.name for e in events):
+            assert time.monotonic() < deadline, "watcher never observed readiness probe"
+            probe.write_text("ready", encoding="utf-8")
+            time.sleep(0.02)
+        original = tmp_path / "lifecycle_doc.txt"
+        renamed = tmp_path / "renamed_doc.txt"
+        original.touch()
+        expect(WindowsFileAction.ADDED, original, 0)
+        start = len(events)
+        original.write_text("updated content", encoding="utf-8")
+        expect(WindowsFileAction.MODIFIED, original, start)
+        start = len(events)
+        original.rename(renamed)
+        expect(WindowsFileAction.RENAMED_OLD_NAME, original, start)
+        expect(WindowsFileAction.RENAMED_NEW_NAME, renamed, start)
+        start = len(events)
+        renamed.unlink()
+        expect(WindowsFileAction.REMOVED, renamed, start)
     finally:
         watcher.stop()
 

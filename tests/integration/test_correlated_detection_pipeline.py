@@ -279,6 +279,12 @@ def test_scenario_6_strong_suspicious_activity_with_complete_telemetry() -> None
     context = _make_context(
         is_degraded=False,
         extra_config={
+            "available_capabilities": [
+                "filesystem_metadata",
+                "event_log",
+                "process_execution",
+                "filesystem_read_access",
+            ],
             "process_events": [
                 ProcessTelemetryEvent(
                     event_id="proc_1",
@@ -295,7 +301,7 @@ def test_scenario_6_strong_suspicious_activity_with_complete_telemetry() -> None
                     event_id="ev_1",
                     root_id="root_test",
                     monotonic_ns=1_000_000_000,
-                    provider_name="Microsoft-Windows-Security-Auditing",
+                    provider_name="Microsoft-Windows-Eventlog",
                     channel="Security",
                     event_code=1102,
                     timestamp_utc=now_utc,

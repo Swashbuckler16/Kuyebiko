@@ -11,7 +11,7 @@ from enum import StrEnum
 from typing import Any, TypeVar
 from uuid import uuid4
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from kuyebiko.detection.context import DetectionContext
 from kuyebiko.detection.contracts import BaseSignalEvaluator
@@ -25,6 +25,41 @@ class TelemetryCapability(StrEnum):
     PROCESS_EXECUTION = "process_execution"
     EVENT_LOG = "event_log"
     FILESYSTEM_READ_ACCESS = "filesystem_read_access"
+
+
+class SourceHealth(StrEnum):
+    HEALTHY = "healthy"
+    UNAVAILABLE = "unavailable"
+    DISABLED = "disabled"
+    DEGRADED = "degraded"
+    UNSUPPORTED = "unsupported"
+    UNKNOWN = "unknown"
+
+
+def source_health(context: DetectionContext) -> dict[TelemetryCapability, SourceHealth]:
+    """Explicit health overrides legacy capability declarations, never event counts."""
+    declared = context.config.get(
+        "available_capabilities", [TelemetryCapability.FILESYSTEM_METADATA]
+    )
+    if not isinstance(declared, (list, set, tuple, frozenset)):
+        declared = []
+    states = context.config.get("source_health", {})
+    result = {}
+    for cap in TelemetryCapability:
+        default = SourceHealth.HEALTHY if cap in declared else SourceHealth.UNAVAILABLE
+        try:
+            result[cap] = SourceHealth(states.get(cap, default))
+        except (ValueError, TypeError, AttributeError):
+            result[cap] = SourceHealth.UNKNOWN
+    return result
+
+
+def capabilities(context: DetectionContext) -> set[TelemetryCapability]:
+    return {
+        cap
+        for cap, state in source_health(context).items()
+        if state == SourceHealth.HEALTHY
+    }
 
 
 class SignalMetadata(BaseModel):
@@ -53,16 +88,25 @@ class ProcessTelemetryEvent(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid", str_strip_whitespace=True)
 
-    event_id: str = Field(default_factory=lambda: str(uuid4()))
+    event_id: str = Field(min_length=1, default_factory=lambda: str(uuid4()))
     root_id: str = Field(min_length=1)
     process_id: int = Field(ge=0)
     process_name: str = Field(min_length=1)
     command_line: str = Field(min_length=1)
     parent_process_id: int | None = None
     parent_process_name: str | None = None
-    timestamp_utc: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    timestamp_utc: AwareDatetime = Field(default_factory=lambda: datetime.now(UTC))
     monotonic_ns: int = Field(ge=0)
     user_sid: str | None = None
+
+    def executable_matches(self) -> bool:
+        """Require the command token to agree with the observed process image."""
+        import ntpath
+
+        token, _, _ = self.command_line.partition(" ")
+        return ntpath.basename(token.strip('"')).casefold().removesuffix(
+            ".exe"
+        ) == ntpath.basename(self.process_name).casefold().removesuffix(".exe")
 
 
 class EventLogTelemetryEvent(BaseModel):
@@ -70,13 +114,13 @@ class EventLogTelemetryEvent(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid", str_strip_whitespace=True)
 
-    event_id: str = Field(default_factory=lambda: str(uuid4()))
+    event_id: str = Field(min_length=1, default_factory=lambda: str(uuid4()))
     root_id: str = Field(min_length=1)
     provider_name: str = Field(min_length=1)
     channel: str = Field(min_length=1)
     event_code: int = Field(ge=0)
     message: str = ""
-    timestamp_utc: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    timestamp_utc: AwareDatetime = Field(default_factory=lambda: datetime.now(UTC))
     monotonic_ns: int = Field(ge=0)
 
 
@@ -85,13 +129,15 @@ class DiscoveryTelemetryEvent(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid", str_strip_whitespace=True)
 
-    event_id: str = Field(default_factory=lambda: str(uuid4()))
+    event_id: str = Field(min_length=1, default_factory=lambda: str(uuid4()))
     root_id: str = Field(min_length=1)
+    identity_verified: bool = Field(default=False, strict=True)
+    process_start_ns: int | None = Field(default=None, ge=0)
     target_directory: str = Field(min_length=1)
     operation: str = Field(default="enumerate_directory")
     process_id: int | None = None
     process_name: str | None = None
-    timestamp_utc: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    timestamp_utc: AwareDatetime = Field(default_factory=lambda: datetime.now(UTC))
     monotonic_ns: int = Field(ge=0)
 
 
@@ -130,21 +176,7 @@ class AdvancedSignalEvaluator(BaseSignalEvaluator, ABC):
         self, context: DetectionContext
     ) -> set[TelemetryCapability]:
         """Extract available telemetry capabilities declared in the context."""
-        raw_caps = context.config.get("available_capabilities")
-        if raw_caps is None:
-            return {TelemetryCapability.FILESYSTEM_METADATA}
-        if isinstance(raw_caps, (set, list, tuple)):
-            available: set[TelemetryCapability] = set()
-            for c in raw_caps:
-                if isinstance(c, TelemetryCapability):
-                    available.add(c)
-                else:
-                    try:
-                        available.add(TelemetryCapability(str(c)))
-                    except ValueError:
-                        continue
-            return available
-        return {TelemetryCapability.FILESYSTEM_METADATA}
+        return capabilities(context)
 
     def is_capability_available(
         self, capability: TelemetryCapability, context: DetectionContext
@@ -156,6 +188,7 @@ class AdvancedSignalEvaluator(BaseSignalEvaluator, ABC):
         self,
         events: list[T_AuxiliaryEvent],
         context: DetectionContext,
+        expected_type: type[T_AuxiliaryEvent] | None = None,
     ) -> tuple[list[T_AuxiliaryEvent], list[dict[str, Any]]]:
         """Scope auxiliary telemetry events to the context root and time horizon.
 
@@ -173,7 +206,21 @@ class AdvancedSignalEvaluator(BaseSignalEvaluator, ABC):
         )
         window_start_ns = max(0, context.evaluated_monotonic_ns - window_duration_ns)
 
+        seen = set()
+        if not isinstance(events, (tuple, list)):
+            return [], [{"reason": "invalid_collection"}]
         for ev in events:
+            if not isinstance(
+                ev,
+                expected_type
+                or (
+                    ProcessTelemetryEvent,
+                    EventLogTelemetryEvent,
+                    DiscoveryTelemetryEvent,
+                ),
+            ):
+                rejected.append({"reason": "invalid_record_type"})
+                continue
             if ev.root_id != context.root_id:
                 rejected.append(
                     {
@@ -211,6 +258,10 @@ class AdvancedSignalEvaluator(BaseSignalEvaluator, ABC):
                 )
                 continue
 
+            if ev.event_id in seen:
+                rejected.append({"event_id": ev.event_id, "reason": "duplicate"})
+                continue
+            seen.add(ev.event_id)
             scoped.append(ev)
 
         return scoped, rejected

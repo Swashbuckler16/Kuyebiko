@@ -3,7 +3,7 @@
 from kuyebiko.detection.context import DetectionContext
 from kuyebiko.detection.models import SignalFamily, SignalResult
 from kuyebiko.detection.signals.base import BaseSignalEvaluator
-from kuyebiko.models.events import EventType, is_approved_rename_provenance
+from kuyebiko.models.events import EventType, trusted_rename
 
 
 class RenameRatioSignalEvaluator(BaseSignalEvaluator):
@@ -95,7 +95,7 @@ class RenameRatioSignalEvaluator(BaseSignalEvaluator):
             if e.event_type != EventType.RENAMED or e.is_directory:
                 continue
             # Enforce explicit approved rename correlation provenance
-            if not is_approved_rename_provenance(e.correlation_provenance):
+            if not trusted_rename(e):
                 continue
             if not e.old_path or not e.new_path:
                 continue

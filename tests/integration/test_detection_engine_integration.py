@@ -7,6 +7,8 @@ SlidingWindowCorrelator, SignalRegistry, and all 5 foundational signal evaluator
 import time
 from datetime import UTC, datetime
 
+from tests.fixtures import fixture_event
+
 from kuyebiko.detection.context import DetectionContext
 from kuyebiko.detection.engine import DetectionEngine
 from kuyebiko.detection.models import (
@@ -16,12 +18,10 @@ from kuyebiko.detection.models import (
 )
 from kuyebiko.detection.signals.base import BaseSignalEvaluator
 from kuyebiko.models.events import (
-    CorrelationProvenanceType,
     EventSource,
     EventType,
     FileEvent,
     TelemetryQuality,
-    sign_provenance_payload,
 )
 from kuyebiko.processing.ordering import EventOrderingMetadata
 
@@ -52,12 +52,8 @@ def _event(
     if event_type == EventType.RENAMED:
         kwargs["old_path"] = old_path or "old.txt"
         kwargs["new_path"] = new_path or file_path
-        kwargs["correlation_provenance"] = sign_provenance_payload(
-            CorrelationProvenanceType.PHASE3_CORRELATOR,
-            kwargs["old_path"],
-            kwargs["new_path"],
-        )
-    return FileEvent(**kwargs)
+        kwargs["correlation_provenance"] = "phase3_correlator:fixture"
+    return fixture_event(**kwargs)
 
 
 class CrashingEvaluator(BaseSignalEvaluator):

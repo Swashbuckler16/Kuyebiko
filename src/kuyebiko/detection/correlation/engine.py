@@ -6,7 +6,7 @@ detection outcomes, separating severity, confidence, coverage, and completeness.
 
 from collections.abc import Sequence
 
-from kuyebiko.detection.advanced.contracts import TelemetryCapability
+from kuyebiko.detection.advanced.contracts import TelemetryCapability, capabilities
 from kuyebiko.detection.context import DetectionContext
 from kuyebiko.detection.correlation.evidence import (
     DeduplicatedEvidence,
@@ -70,21 +70,8 @@ class CorrelationEngine:
         evidence = deduplicate_evidence(signal_results)
 
         # 2. Compute telemetry coverage
-        # Core capabilities standard to Kuyebiko architecture
-        standard_caps = {
-            TelemetryCapability.FILESYSTEM_METADATA,
-            TelemetryCapability.PROCESS_EXECUTION,
-            TelemetryCapability.EVENT_LOG,
-            TelemetryCapability.FILESYSTEM_READ_ACCESS,
-        }
-        available_caps = {TelemetryCapability.FILESYSTEM_METADATA}
-        if context.config.get("process_events"):
-            available_caps.add(TelemetryCapability.PROCESS_EXECUTION)
-        if context.config.get("event_log_events"):
-            available_caps.add(TelemetryCapability.EVENT_LOG)
-        if context.config.get("discovery_events"):
-            available_caps.add(TelemetryCapability.FILESYSTEM_READ_ACCESS)
-
+        standard_caps = list(TelemetryCapability)
+        available_caps = capabilities(context)
         missing_caps = [cap.value for cap in standard_caps if cap not in available_caps]
         telemetry_coverage = len(available_caps) / len(standard_caps)
 

@@ -99,8 +99,8 @@ def test_recovery_filesystem_deletion_triggers():
     assert "Command-line execution" in res.metadata["capability_limitation"]
 
 
-def test_recovery_backup_extension_modification_triggers():
-    """Destructive modification of .bkf or .wbcat backup catalogs triggers."""
+def test_backup_extension_alone_is_weak():
+    """A backup extension alone cannot establish recovery interference."""
     evaluator = RecoveryInhibitionSignalEvaluator(threshold=1.0)
     events = [
         _make_event("backups/system_state.wbcat", event_type=EventType.MODIFIED),
@@ -108,9 +108,9 @@ def test_recovery_backup_extension_modification_triggers():
     ctx = _make_context(events)
 
     res = evaluator.evaluate(ctx)
-    assert res.triggered is True
-    assert res.observed_metric == 1.0
-    assert "system_state.wbcat" in res.explanation
+    assert not res.triggered
+    assert res.metadata["weak_recovery_events"] == 1
+    assert not res.evidence_event_ids
 
 
 def test_recovery_process_execution_telemetry():

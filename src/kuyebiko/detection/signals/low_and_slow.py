@@ -17,7 +17,7 @@ from kuyebiko.detection.advanced.contracts import (
 )
 from kuyebiko.detection.context import DetectionContext
 from kuyebiko.detection.models import SignalFamily, SignalResult
-from kuyebiko.models.events import EventType
+from kuyebiko.models.events import EventType, trusted_rename
 
 _BENIGN_SCRATCH_DIRS = {
     "temp",
@@ -119,6 +119,8 @@ class LowAndSlowSignalEvaluator(AdvancedSignalEvaluator):
         affected_files: Counter[str] = Counter()
 
         for e in events:
+            if e.event_type == EventType.RENAMED and not trusted_rename(e):
+                continue
             if e.event_type in (
                 EventType.MODIFIED,
                 EventType.DELETED,
@@ -160,7 +162,18 @@ class LowAndSlowSignalEvaluator(AdvancedSignalEvaluator):
         non_scratch_files = 0
         for path in affected_files.keys():
             parts = [p.lower() for p in path.replace("\\", "/").split("/")]
-            if not any(part in _BENIGN_SCRATCH_DIRS for part in parts):
+            if not (
+                parts[0] in _BENIGN_SCRATCH_DIRS
+                and (
+                    posixpath.splitext(parts[-1])[1]
+                    in {".tmp", ".cache", ".obj", ".bin", ".o", ".pyc", ".pdb"}
+                    or (
+                        parts[:2] == [".git", "objects"]
+                        and parts[-1].endswith((".idx", ".pack"))
+                    )
+                    or (parts[0] == "node_modules" and parts[-1].endswith(".js"))
+                )
+            ):
                 non_scratch_files += 1
 
         if unique_dirs_count > 0 and non_scratch_files == 0:

@@ -132,7 +132,7 @@ def test_event_log_cleared_telemetry_triggers():
     event_logs = [
         EventLogTelemetryEvent(
             root_id="root-1",
-            provider_name="Microsoft-Windows-Security-Auditing",
+            provider_name="Microsoft-Windows-Eventlog",
             channel="Security",
             event_code=1102,
             message="The audit log was cleared",
@@ -194,7 +194,7 @@ def test_event_log_unmonitored_when_capability_missing():
     event_logs = [
         EventLogTelemetryEvent(
             root_id="root-1",
-            provider_name="Microsoft-Windows-Security-Auditing",
+            provider_name="Microsoft-Windows-Eventlog",
             channel="Security",
             event_code=1102,
             message="The audit log was cleared",
@@ -220,7 +220,7 @@ def test_cross_root_event_log_rejected():
     event_logs = [
         EventLogTelemetryEvent(
             root_id="foreign-root",
-            provider_name="Microsoft-Windows-Security-Auditing",
+            provider_name="Microsoft-Windows-Eventlog",
             channel="Security",
             event_code=1102,
             message="The audit log was cleared",

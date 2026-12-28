@@ -22,12 +22,13 @@ from collections import Counter, deque
 from datetime import UTC, datetime
 
 from kuyebiko.detection.context import DetectionContext
+from kuyebiko.detection.continuity import Continuity
 from kuyebiko.detection.models import WindowAggregateStats
 from kuyebiko.models.events import (
     EventType,
     FileEvent,
     TelemetryQuality,
-    is_approved_rename_provenance,
+    trusted_rename,
 )
 from kuyebiko.processing.ordering import EventOrderingMetadata
 
@@ -78,11 +79,11 @@ class RootSlidingWindow:
         self._active_event_ids: set[str] = set()
 
         # Capacity drop tracking with recovery: drops within active horizon
-        self._capacity_drop_timestamps: deque[int] = deque()
+        self._capacity_drop_timestamps: deque[int] = deque(maxlen=max_events)
         self._cumulative_capacity_dropped: int = 0
 
         # Retrograde (expired out-of-order) drop tracking with recovery
-        self._retrograde_drop_timestamps: deque[int] = deque()
+        self._retrograde_drop_timestamps: deque[int] = deque(maxlen=max_events)
         self._cumulative_retrograde_dropped: int = 0
 
         self._last_event_monotonic_ns: int | None = None
@@ -137,7 +138,7 @@ class RootSlidingWindow:
         event: FileEvent,
         ordering: EventOrderingMetadata | None = None,
         now_monotonic_ns: int | None = None,
-    ) -> None:
+    ) -> bool:
         """Append or chronologically insert a normalized FileEvent.
 
         Complexity:
@@ -159,7 +160,7 @@ class RootSlidingWindow:
                     event.event_id,
                     self._root_id,
                 )
-                return
+                return False
 
             clock_ns = (
                 now_monotonic_ns if now_monotonic_ns is not None else event.monotonic_ns
@@ -171,7 +172,7 @@ class RootSlidingWindow:
                 # Event is outside active window horizon; record telemetry drop
                 self._retrograde_drop_timestamps.append(clock_ns)
                 self._cumulative_retrograde_dropped += 1
-                return
+                return True  # Reevaluate health after a newly observed loss
 
             self._active_event_ids.add(event.event_id)
 
@@ -198,6 +199,7 @@ class RootSlidingWindow:
 
             self._last_event_monotonic_ns = event.monotonic_ns
             self._last_event_utc = event.timestamp_utc
+            return True
 
     def prune_expired(self, now_monotonic_ns: int) -> int:
         """Evict events older than window_duration relative to now_monotonic_ns."""
@@ -253,7 +255,7 @@ class RootSlidingWindow:
                     and event.old_path
                     and event.new_path
                     and event.old_path != event.new_path
-                    and is_approved_rename_provenance(event.correlation_provenance)
+                    and trusted_rename(event)
                 ):
                     self._rename_pairs_count += 1
 
@@ -285,7 +287,7 @@ class RootSlidingWindow:
                     and event.old_path
                     and event.new_path
                     and event.old_path != event.new_path
-                    and is_approved_rename_provenance(event.correlation_provenance)
+                    and trusted_rename(event)
                 ):
                     self._rename_pairs_count = max(0, self._rename_pairs_count - 1)
 
@@ -309,6 +311,10 @@ class RootSlidingWindow:
         self._ext_counts[ext_clean] -= 1
         if self._ext_counts[ext_clean] <= 0:
             del self._ext_counts[ext_clean]
+
+    def contains(self, event_id: str) -> bool:
+        with self._lock:
+            return event_id in self._active_event_ids
 
     def get_events(self) -> list[FileEvent]:
         """Return a snapshot copy of current events in the window."""
@@ -404,8 +410,8 @@ class SlidingWindowCorrelator:
         self._windows: dict[str, RootSlidingWindow] = {}
         self._last_activity_monotonic: dict[str, int] = {}
         # Explicit telemetry loss tracking for forcefully evicted roots
-        self._evicted_roots_loss: dict[str, int] = {}
-        self._evicted_root_reseen_monotonic: dict[str, int] = {}
+        self._continuity = Continuity(max_active_roots * 2)
+
         self._total_evicted_roots_count: int = 0
         self._lock = threading.RLock()
 
@@ -419,6 +425,16 @@ class SlidingWindowCorrelator:
             return len(self._windows)
 
     @property
+    def root_limit(self):
+        return self._max_active_roots
+
+    def attest_observation(self, root_id: str, start_ns: int, end_ns: int):
+        with self._lock:
+            if root_id not in self._last_activity_monotonic:
+                raise KeyError(root_id)
+            self._continuity.attest(root_id, start_ns, end_ns)
+
+    @property
     def total_evicted_roots_count(self) -> int:
         with self._lock:
             return self._total_evicted_roots_count
@@ -428,7 +444,7 @@ class SlidingWindowCorrelator:
         event: FileEvent,
         ordering: EventOrderingMetadata | None = None,
         now_monotonic_ns: int | None = None,
-    ) -> None:
+    ) -> bool:
         """Route normalized FileEvent to its root's isolated sliding window."""
         root_id = event.root_id
         clock_ns = (
@@ -449,8 +465,6 @@ class SlidingWindowCorrelator:
                         self._max_active_roots,
                         oldest_idle_root,
                     )
-                    self._evicted_roots_loss[oldest_idle_root] = clock_ns
-                    self._evicted_root_reseen_monotonic.pop(oldest_idle_root, None)
                     self._total_evicted_roots_count += 1
                     self.remove_root(oldest_idle_root)
 
@@ -460,15 +474,8 @@ class SlidingWindowCorrelator:
                     max_events=self._max_events_per_root,
                 )
 
-            # If this root was evicted and returned, record re-seen timestamp
-            if (
-                root_id in self._evicted_roots_loss
-                and root_id not in self._evicted_root_reseen_monotonic
-            ):
-                self._evicted_root_reseen_monotonic[root_id] = clock_ns
-
             self._last_activity_monotonic[root_id] = clock_ns
-            self._windows[root_id].add_event(
+            return self._windows[root_id].add_event(
                 event=event,
                 ordering=ordering,
                 now_monotonic_ns=clock_ns,
@@ -537,51 +544,20 @@ class SlidingWindowCorrelator:
                 drops = window.active_retrograde_dropped_events
                 active_degradation_reasons.append(f"retrograde_events_dropped:{drops}")
 
-            # 4. Root Eviction Telemetry Loss & Recovery Check
-            if root_id in self._evicted_roots_loss:
-                reseen_ns = self._evicted_root_reseen_monotonic.get(root_id, clock_ns)
-                time_since_reseen = clock_ns - reseen_ns
-                window_duration_ns = int(self._window_duration_seconds * 1_000_000_000)
-
-                # Recovery requires genuine observation continuity evidence:
-                # - Must have active events demonstrating continuity (>= 2 events)
-                # - Span of active events >= window_duration, OR
-                #   elapsed time since reseen >= window_duration with recent event
-                # - External watcher must be healthy (no degradation, no kernel loss)
-                # - Window must have no active drops (capacity and retrograde == 0)
-                has_continuity_evidence = len(events) >= 2 and (
-                    (events[-1].monotonic_ns - events[0].monotonic_ns)
-                    >= window_duration_ns
-                    or (
-                        time_since_reseen >= window_duration_ns
-                        and (clock_ns - events[-1].monotonic_ns) <= window_duration_ns
-                    )
+            if (
+                is_telemetry_degraded
+                or uncounted_kernel_loss
+                or quality == TelemetryQuality.DEGRADED
+            ):
+                self._continuity.lose(root_id, clock_ns)
+            if self._continuity.incomplete(
+                root_id, clock_ns, self.window_duration_seconds
+            ):
+                active_degradation_reasons.append(
+                    "root_previously_evicted_due_to_capacity_limit"
+                    if self._total_evicted_roots_count
+                    else "observation_gap"
                 )
-                is_watcher_healthy = (
-                    not is_telemetry_degraded
-                    and not uncounted_kernel_loss
-                    and quality in (TelemetryQuality.NORMAL, TelemetryQuality.RECOVERED)
-                )
-                is_window_healthy = (
-                    window.active_capacity_dropped_events == 0
-                    and window.active_retrograde_dropped_events == 0
-                )
-
-                if has_continuity_evidence and is_watcher_healthy and is_window_healthy:
-                    # Eviction loss state genuinely recovered!
-                    self._evicted_roots_loss.pop(root_id, None)
-                    self._evicted_root_reseen_monotonic.pop(root_id, None)
-                    logger.info(
-                        "Root '%s' observation continuity confirmed (%d events); "
-                        "eviction degradation cleared.",
-                        root_id,
-                        len(events),
-                    )
-                else:
-                    eviction_loss_time = self._evicted_roots_loss[root_id]
-                    active_degradation_reasons.append(
-                        f"root_previously_evicted_due_to_capacity_limit:{eviction_loss_time}"
-                    )
 
             degraded = bool(active_degradation_reasons)
             deg_reason = (
@@ -619,7 +595,9 @@ class SlidingWindowCorrelator:
     def remove_root(self, root_id: str) -> bool:
         """Clean up and remove a root's correlation window."""
         with self._lock:
-            self._last_activity_monotonic.pop(root_id, None)
+            last = self._last_activity_monotonic.pop(root_id, None)
+            if last is not None:
+                self._continuity.lose(root_id, last)
             window = self._windows.pop(root_id, None)
             if window is not None:
                 window.clear()
@@ -654,6 +632,6 @@ class SlidingWindowCorrelator:
                 window.clear()
             self._windows.clear()
             self._last_activity_monotonic.clear()
-            self._evicted_roots_loss.clear()
-            self._evicted_root_reseen_monotonic.clear()
+            self._continuity.clear()
+
             self._total_evicted_roots_count = 0

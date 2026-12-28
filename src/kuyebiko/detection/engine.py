@@ -12,12 +12,18 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
+from kuyebiko.detection.advanced.contracts import (
+    SourceHealth,
+    TelemetryCapability,
+    source_health,
+)
 from kuyebiko.detection.correlation import CorrelationEngine
 from kuyebiko.detection.models import (
     DetectionOutcome,
     DetectionResult,
     SignalFamily,
 )
+from kuyebiko.detection.multi_horizon import MultiHorizonSlidingWindow
 from kuyebiko.detection.registry import SignalRegistry
 from kuyebiko.detection.signals.burst_write import BurstWriteSignalEvaluator
 from kuyebiko.detection.signals.data_destruction import DataDestructionSignalEvaluator
@@ -41,7 +47,7 @@ from kuyebiko.detection.signals.recovery_inhibition import (
 )
 from kuyebiko.detection.signals.rename_ratio import RenameRatioSignalEvaluator
 from kuyebiko.detection.window import SlidingWindowCorrelator
-from kuyebiko.models.events import EventType, FileEvent, TelemetryQuality
+from kuyebiko.models.events import EventSource, EventType, FileEvent, TelemetryQuality
 from kuyebiko.processing.contracts import EventConsumer
 from kuyebiko.processing.ordering import EventOrderingMetadata
 
@@ -53,12 +59,14 @@ class DetectionEngine(EventConsumer):
 
     def __init__(
         self,
-        correlator: SlidingWindowCorrelator | None = None,
+        correlator: SlidingWindowCorrelator | MultiHorizonSlidingWindow | None = None,
         registry: SignalRegistry | None = None,
         auto_register_default_signals: bool = True,
         detection_family_threshold: int = 2,
         eval_interval_events: int = 1,
         correlation_engine: CorrelationEngine | None = None,
+        replay: bool = False,
+        batch_mutations: bool = False,
     ) -> None:
         """Initialize detection engine with correlator, registry, and policies.
 
@@ -95,6 +103,9 @@ class DetectionEngine(EventConsumer):
             )
         )
 
+        self.replay = replay
+        self._batch_mutations = batch_mutations
+        self._roots: dict[str, None] = {}
         self._listeners: list[Callable[[DetectionResult], None]] = []
         self._lock = threading.RLock()
         self._latest_results: dict[str, DetectionResult] = {}
@@ -105,7 +116,7 @@ class DetectionEngine(EventConsumer):
             self._register_foundational_signals()
 
     @property
-    def correlator(self) -> SlidingWindowCorrelator:
+    def correlator(self) -> SlidingWindowCorrelator | MultiHorizonSlidingWindow:
         return self._correlator
 
     @property
@@ -164,6 +175,16 @@ class DetectionEngine(EventConsumer):
         with self._lock:
             self._listeners.append(listener)
 
+    def _track(self, root_id: str):
+        with self._lock:
+            if (
+                root_id not in self._roots
+                and len(self._roots) >= self._correlator.root_limit
+            ):
+                self.remove_root(next(iter(self._roots)))
+            self._roots.pop(root_id, None)
+            self._roots[root_id] = None
+
     def set_root_telemetry_status(
         self,
         root_id: str,
@@ -173,6 +194,7 @@ class DetectionEngine(EventConsumer):
     ) -> None:
         """Record upstream telemetry degradation state for a monitored root."""
         with self._lock:
+            self._track(root_id)
             self._telemetry_degraded_by_root[root_id] = (
                 is_degraded,
                 reason,
@@ -194,16 +216,22 @@ class DetectionEngine(EventConsumer):
         now_monotonic_ns: int | None = None,
     ) -> DetectionResult | None:
         """Ingest event, update correlation window, and execute an evaluation cycle."""
+        if (event.source == EventSource.SIMULATOR) != self.replay:
+            raise ValueError("Observation source does not match engine mode")
         root_id = event.root_id
+        self._track(root_id)
         clock_ns = (
             now_monotonic_ns if now_monotonic_ns is not None else event.monotonic_ns
         )
 
-        self._correlator.add_event(
+        accepted = self._correlator.add_event(
             event=event,
             ordering=ordering,
             now_monotonic_ns=clock_ns,
         )
+
+        if accepted is False:
+            return self.get_latest_result(root_id)
 
         if event.quality == TelemetryQuality.DEGRADED:
             self.set_root_telemetry_status(
@@ -217,9 +245,13 @@ class DetectionEngine(EventConsumer):
             self._events_since_eval[root_id] = count
 
             # Evaluate if interval reached or event is a high-priority mutation
-            should_eval = count >= self._eval_interval_events or event.event_type in (
-                EventType.RENAMED,
-                EventType.DELETED,
+            should_eval = count >= self._eval_interval_events or (
+                not self._batch_mutations
+                and event.event_type
+                in (
+                    EventType.RENAMED,
+                    EventType.DELETED,
+                )
             )
             if should_eval:
                 self._events_since_eval[root_id] = 0
@@ -242,6 +274,23 @@ class DetectionEngine(EventConsumer):
                 root_id, (False, None, False)
             )
 
+        if (
+            not self.replay
+            and extra_config
+            and set(extra_config).intersection(
+                {
+                    "process_events",
+                    "event_log_events",
+                    "discovery_events",
+                    "available_capabilities",
+                    "source_health",
+                    "horizons",
+                    "multi_horizon_stats",
+                    "configured_horizons",
+                }
+            )
+        ):
+            raise ValueError("Auxiliary fixtures require replay mode")
         is_degraded, deg_reason, uncounted_loss = degraded_info
 
         context = self._correlator.get_context(
@@ -259,7 +308,11 @@ class DetectionEngine(EventConsumer):
             res = DetectionResult(
                 evaluation_id=str(uuid4()),
                 root_id=root_id,
-                outcome=DetectionOutcome.NO_DETECTION,
+                outcome=DetectionOutcome.INSUFFICIENT_TELEMETRY
+                if is_degraded or uncounted_loss
+                else DetectionOutcome.NO_DETECTION,
+                telemetry_coverage=0.0,
+                explanation="No observation window available.",
                 evaluated_at_utc=now_utc,
                 window_start_utc=now_utc,
                 window_end_utc=now_utc,
@@ -269,12 +322,22 @@ class DetectionEngine(EventConsumer):
                 triggered_signal_ids=[],
                 triggered_signal_families=[],
                 evaluation_errors=[],
-                is_telemetry_degraded=is_degraded,
+                is_telemetry_degraded=is_degraded or uncounted_loss,
                 degradation_reasons=[deg_reason] if deg_reason else [],
             )
             self._notify_result(res)
             return res
 
+        health = source_health(context)
+        if health[TelemetryCapability.FILESYSTEM_METADATA] != SourceHealth.HEALTHY:
+            context = context.model_copy(
+                update={
+                    "is_telemetry_degraded": True,
+                    "degradation_reason": context.degradation_reason
+                    or "filesystem_metadata_unavailable",
+                }
+            )
+            target_signals = []
         # Execute registered evaluators in isolation
         signal_results, errors = self._registry.evaluate_all(
             context=context,
@@ -329,6 +392,10 @@ class DetectionEngine(EventConsumer):
             contributing_event_ids=dedup_evidence.unique_event_ids,
             explanation=explanation.summary,
             metadata={
+                "mode": "replay" if self.replay else "live",
+                "source_health": {
+                    cap.value: state.value for cap, state in health.items()
+                },
                 "events_per_second": context.stats.events_per_second,
                 "unique_directories": len(context.stats.unique_directories),
                 "unique_extensions": len(context.stats.unique_extensions),
@@ -345,6 +412,7 @@ class DetectionEngine(EventConsumer):
     def _notify_result(self, result: DetectionResult) -> None:
         """Store latest result and notify subscribed listeners."""
         with self._lock:
+            self._track(result.root_id)
             self._latest_results[result.root_id] = result
             listeners = list(self._listeners)
 
@@ -359,9 +427,18 @@ class DetectionEngine(EventConsumer):
         with self._lock:
             return self._latest_results.get(root_id)
 
+    def remove_root(self, root_id: str) -> None:
+        with self._lock:
+            self._roots.pop(root_id, None)
+            self._correlator.remove_root(root_id)
+            self._latest_results.pop(root_id, None)
+            self._events_since_eval.pop(root_id, None)
+            self._telemetry_degraded_by_root.pop(root_id, None)
+
     def clear(self) -> None:
         """Clear all correlation windows, cached results, and telemetry state."""
         with self._lock:
+            self._roots.clear()
             self._correlator.clear()
             self._latest_results.clear()
             self._telemetry_degraded_by_root.clear()

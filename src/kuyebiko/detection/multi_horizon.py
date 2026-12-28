@@ -14,6 +14,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from kuyebiko.detection.context import DetectionContext
+from kuyebiko.detection.continuity import Continuity
 from kuyebiko.detection.window import RootSlidingWindow
 from kuyebiko.models.events import FileEvent
 from kuyebiko.processing.ordering import EventOrderingMetadata
@@ -144,15 +145,20 @@ class RootMultiHorizonWindow:
         event: FileEvent,
         ordering: EventOrderingMetadata | None = None,
         now_monotonic_ns: int | None = None,
-    ) -> None:
+    ) -> bool:
         """Route event synchronously to all isolated horizon windows."""
         with self._lock:
+            if any(
+                window.contains(event.event_id) for window in self._windows.values()
+            ):
+                return False
             for window in self._windows.values():
                 window.add_event(
                     event=event,
                     ordering=ordering,
                     now_monotonic_ns=now_monotonic_ns,
                 )
+            return True
 
     def get_context(
         self,
@@ -161,6 +167,7 @@ class RootMultiHorizonWindow:
         upstream_telemetry_degraded: bool = False,
         upstream_degradation_reason: str | None = None,
         upstream_kernel_loss: bool = False,
+        incomplete: set[str] | None = None,
     ) -> DetectionContext:
         """Construct primary detection context enriched with multi-horizon telemetry.
 
@@ -193,8 +200,10 @@ class RootMultiHorizonWindow:
                     root_id=self._root_id,
                     window=win,
                     clock_ns=clock_ns,
-                    upstream_degraded=upstream_telemetry_degraded,
-                    upstream_reason=upstream_degradation_reason,
+                    upstream_degraded=upstream_telemetry_degraded
+                    or name in (incomplete or set()),
+                    upstream_reason=upstream_degradation_reason
+                    or ("observation_gap" if name in (incomplete or set()) else None),
                     upstream_kernel_loss=upstream_kernel_loss,
                 )
                 horizon_contexts[name] = ctx
@@ -265,7 +274,7 @@ class MultiHorizonSlidingWindow:
 
         self._roots: dict[str, RootMultiHorizonWindow] = {}
         self._last_activity_monotonic: dict[str, int] = {}
-        self._evicted_roots_loss: dict[str, int] = {}
+        self._continuity = Continuity(max_active_roots * 2)
         self._total_evicted_roots_count: int = 0
         self._lock = threading.RLock()
 
@@ -284,6 +293,16 @@ class MultiHorizonSlidingWindow:
             return len(self._roots)
 
     @property
+    def root_limit(self):
+        return self._max_active_roots
+
+    def attest_observation(self, root_id: str, start_ns: int, end_ns: int):
+        with self._lock:
+            if root_id not in self._last_activity_monotonic:
+                raise KeyError(root_id)
+            self._continuity.attest(root_id, start_ns, end_ns)
+
+    @property
     def total_evicted_roots_count(self) -> int:
         with self._lock:
             return self._total_evicted_roots_count
@@ -293,7 +312,7 @@ class MultiHorizonSlidingWindow:
         event: FileEvent,
         ordering: EventOrderingMetadata | None = None,
         now_monotonic_ns: int | None = None,
-    ) -> None:
+    ) -> bool:
         """Route FileEvent to the root's multi-horizon window collection."""
         root_id = event.root_id
         clock_ns = (
@@ -312,7 +331,7 @@ class MultiHorizonSlidingWindow:
                         self._max_active_roots,
                         oldest_idle,
                     )
-                    self._evicted_roots_loss[oldest_idle] = clock_ns
+
                     self._total_evicted_roots_count += 1
                     self.remove_root(oldest_idle)
 
@@ -323,7 +342,7 @@ class MultiHorizonSlidingWindow:
                 )
 
             self._last_activity_monotonic[root_id] = clock_ns
-            self._roots[root_id].add_event(
+            return self._roots[root_id].add_event(
                 event=event,
                 ordering=ordering,
                 now_monotonic_ns=clock_ns,
@@ -362,40 +381,36 @@ class MultiHorizonSlidingWindow:
                     horizons=self._horizon_specs,
                     max_events_per_horizon=self._max_events_specs,
                 )
-                self._roots[root_id] = window
-                self._last_activity_monotonic[root_id] = clock_ns
-
-            was_evicted = root_id in self._evicted_roots_loss
-            eviction_loss = was_evicted and (
-                clock_ns - self._evicted_roots_loss[root_id]
-                < int(self._horizon_specs.get(horizon, 10.0) * 1_000_000_000)
-            )
-
-            is_degraded = upstream_degraded or eviction_loss
-            reason = upstream_reason
-            if eviction_loss:
-                reason = (
-                    f"{reason}; root_eviction_telemetry_loss"
-                    if reason
-                    else "root_eviction_telemetry_loss"
-                )
-
-            ctx = self._roots[root_id].get_context(
+            else:
+                window = self._roots[root_id]
+            if upstream_degraded or upstream_kernel:
+                self._continuity.lose(root_id, clock_ns)
+            gaps = {
+                name
+                for name, duration in self._horizon_specs.items()
+                if self._continuity.incomplete(root_id, clock_ns, duration)
+            }
+            ctx = window.get_context(
+                incomplete=gaps,
                 primary_horizon=horizon,
                 now_monotonic_ns=clock_ns,
-                upstream_telemetry_degraded=is_degraded,
-                upstream_degradation_reason=reason,
+                upstream_telemetry_degraded=upstream_degraded,
+                upstream_degradation_reason=upstream_reason,
                 upstream_kernel_loss=upstream_kernel,
             )
             if config:
                 merged_config = dict(ctx.config)
-                merged_config.update(config)
+                merged_config.update(
+                    {k: v for k, v in config.items() if k not in merged_config}
+                )
                 ctx = ctx.model_copy(update={"config": merged_config})
             return ctx
 
     def remove_root(self, root_id: str) -> bool:
         with self._lock:
-            self._last_activity_monotonic.pop(root_id, None)
+            last = self._last_activity_monotonic.pop(root_id, None)
+            if last is not None:
+                self._continuity.lose(root_id, last)
             root_win = self._roots.pop(root_id, None)
             if root_win is not None:
                 root_win.clear()
@@ -427,5 +442,5 @@ class MultiHorizonSlidingWindow:
                 root_win.clear()
             self._roots.clear()
             self._last_activity_monotonic.clear()
-            self._evicted_roots_loss.clear()
+            self._continuity.clear()
             self._total_evicted_roots_count = 0

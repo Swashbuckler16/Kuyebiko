@@ -5,14 +5,13 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
+from tests.fixtures import fixture_event
 
 from kuyebiko.detection.window import RootSlidingWindow, SlidingWindowCorrelator
 from kuyebiko.models.events import (
-    CorrelationProvenanceType,
     EventSource,
     EventType,
     FileEvent,
-    sign_provenance_payload,
 )
 from kuyebiko.processing.ordering import EventOrderingMetadata
 
@@ -41,12 +40,8 @@ def _make_event(
     if event_type == EventType.RENAMED:
         kwargs["old_path"] = old_path or "dir/old.txt"
         kwargs["new_path"] = new_path or file_path
-        kwargs["correlation_provenance"] = sign_provenance_payload(
-            CorrelationProvenanceType.PHASE3_CORRELATOR,
-            kwargs["old_path"],
-            kwargs["new_path"],
-        )
-    return FileEvent(**kwargs)
+        kwargs["correlation_provenance"] = "phase3_correlator:fixture"
+    return fixture_event(**kwargs)
 
 
 def test_root_sliding_window_validation():
@@ -437,6 +432,7 @@ def test_evicted_root_telemetry_loss_recovers_after_full_observation_window():
         _make_event(root_id="r1", monotonic_ns=t_recovered, event_id="e1_new2"),
         now_monotonic_ns=t_recovered,
     )
+    correlator.attest_observation("r1", t_reappear, t_recovered)
     ctx_recovered = correlator.get_context("r1", now_monotonic_ns=t_recovered)
     assert ctx_recovered is not None
     assert ctx_recovered.is_telemetry_degraded is False

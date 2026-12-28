@@ -8,14 +8,14 @@ while benign developer and cleanup workloads remain isolated.
 from datetime import UTC, datetime
 from uuid import uuid4
 
+from tests.fixtures import fixture_event
+
 from kuyebiko.detection.engine import DetectionEngine
 from kuyebiko.detection.models import DetectionOutcome, SignalFamily
 from kuyebiko.models.events import (
-    CorrelationProvenanceType,
     EventSource,
     EventType,
     FileEvent,
-    sign_provenance_payload,
 )
 
 
@@ -43,13 +43,9 @@ def _make_event(
         kwargs["old_path"] = old_path or "old.txt"
         kwargs["new_path"] = new_path or file_path
         kwargs["correlation_provenance"] = correlation_provenance or (
-            sign_provenance_payload(
-                CorrelationProvenanceType.PHASE3_CORRELATOR,
-                kwargs["old_path"],
-                kwargs["new_path"],
-            )
+            "phase3_correlator:fixture"
         )
-    return FileEvent(**kwargs)
+    return fixture_event(**kwargs)
 
 
 def test_detection_engine_with_advanced_signals_registered():

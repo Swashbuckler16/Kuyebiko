@@ -36,10 +36,6 @@ _STRONG_RECOVERY_EXTENSIONS = {
 }
 
 # Weak recovery indicators that routinely occur in non-attack scenarios
-_WEAK_RECOVERY_PATHS = (
-    "$recycle.bin",  # Routine desktop deletion / bin emptying
-)
-
 _WEAK_RECOVERY_EXTENSIONS = {
     ".vhd",  # Routine virtual disk modifications
     ".vhdx",
@@ -56,7 +52,6 @@ _RECOVERY_COMMAND_PATTERNS = [
         r"bcdedit(\.exe)?\s+/set.*bootstatuspolicy\s+ignoreallfailures", re.IGNORECASE
     ),
     re.compile(r"wmic(\.exe)?\s+shadowcopy\s+delete", re.IGNORECASE),
-    re.compile(r"powershell.*(win32_shadowcopy|delete-shadowcopy)", re.IGNORECASE),
 ]
 
 
@@ -107,12 +102,28 @@ class RecoveryInhibitionSignalEvaluator(AdvancedSignalEvaluator):
             path_norm = e.file_path.lower().replace("\\", "/")
             _, ext = posixpath.splitext(path_norm)
 
-            if ext in _STRONG_RECOVERY_EXTENSIONS or any(
-                pat in path_norm for pat in _STRONG_RECOVERY_PATHS
+            if e.is_directory:
+                continue
+            folder = "/" + posixpath.dirname(path_norm) + "/"
+            recovery_folder = any(
+                "/" + pat + "/" in folder for pat in _STRONG_RECOVERY_PATHS
+            )
+            known_artifact = ext in _STRONG_RECOVERY_EXTENSIONS
+            if (
+                e.event_type == EventType.DELETED
+                and recovery_folder
+                and (
+                    known_artifact
+                    or ext in _WEAK_RECOVERY_EXTENSIONS
+                    or posixpath.basename(path_norm).startswith("shadow_copy_")
+                )
             ):
                 strong_recovery_events.append(e)
-            elif ext in _WEAK_RECOVERY_EXTENSIONS or any(
-                pat in path_norm for pat in _WEAK_RECOVERY_PATHS
+            elif (
+                recovery_folder
+                or known_artifact
+                or ext in _WEAK_RECOVERY_EXTENSIONS
+                or "/$recycle.bin/" in folder
             ):
                 weak_recovery_events.append(e)
 
@@ -132,17 +143,18 @@ class RecoveryInhibitionSignalEvaluator(AdvancedSignalEvaluator):
                 "process_events", []
             )
             scoped_proc, rejected_proc = self.scope_auxiliary_telemetry(
-                raw_proc, context
+                raw_proc, context, ProcessTelemetryEvent
             )
             for p in scoped_proc:
+                if not p.executable_matches():
+                    continue
                 cmd = p.command_line
                 for pattern in _RECOVERY_COMMAND_PATTERNS:
-                    if pattern.search(cmd):
+                    if pattern.match(cmd):
                         matched_commands.append(
                             {
                                 "event_id": p.event_id,
                                 "process_name": p.process_name,
-                                "command_line": p.command_line,
                             }
                         )
                         break
@@ -156,10 +168,6 @@ class RecoveryInhibitionSignalEvaluator(AdvancedSignalEvaluator):
             severity = 0.85 if proc_count > 0 else 0.70
             if strong_fs_count > 3:
                 severity = min(1.0, severity + 0.15)
-        elif strong_evidence_count == 0 and weak_fs_count >= 5:
-            # Elevated weak indicators can trigger with heavy discount
-            triggered = True
-            severity = 0.40
         else:
             triggered = False
             severity = 0.0
@@ -196,7 +204,9 @@ class RecoveryInhibitionSignalEvaluator(AdvancedSignalEvaluator):
             )
         else:
             explanation = (
-                "No observable recovery inhibition activity detected in window"
+                "Weak artifact metadata without corroboration"
+                if weak_fs_count
+                else "No observable recovery inhibition activity detected in window"
             )
 
         telemetry_state = {

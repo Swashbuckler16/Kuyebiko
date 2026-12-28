@@ -4,17 +4,17 @@ import time
 from datetime import UTC, datetime
 from uuid import uuid4
 
+from tests.fixtures import fixture_event
+
 from kuyebiko.detection.context import DetectionContext
 from kuyebiko.detection.models import SignalFamily, WindowAggregateStats
 from kuyebiko.detection.signals.in_place_transformation import (
     InPlaceTransformationSignalEvaluator,
 )
 from kuyebiko.models.events import (
-    CorrelationProvenanceType,
     EventSource,
     EventType,
     FileEvent,
-    sign_provenance_payload,
 )
 
 
@@ -33,11 +33,9 @@ def _make_event(
         n = new_path or file_path
         old_path = o
         new_path = n
-        provenance = sign_provenance_payload(
-            CorrelationProvenanceType.PHASE3_CORRELATOR, o, n
-        )
+        provenance = "phase3_correlator:fixture"
 
-    return FileEvent(
+    return fixture_event(
         event_id=str(uuid4()),
         root_id=root_id,
         file_path=file_path,

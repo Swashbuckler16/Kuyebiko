@@ -3,6 +3,8 @@
 import time
 from datetime import UTC, datetime
 
+from tests.fixtures import fixture_event
+
 from kuyebiko.collectors.models import RawFileNotification, WindowsFileAction
 from kuyebiko.collectors.normalizer import EventNormalizer
 from kuyebiko.collectors.rename_correlator import RenameCorrelator
@@ -10,13 +12,10 @@ from kuyebiko.detection.context import DetectionContext
 from kuyebiko.detection.signals.rename_ratio import RenameRatioSignalEvaluator
 from kuyebiko.detection.window import RootSlidingWindow
 from kuyebiko.models.events import (
-    CorrelationProvenanceType,
     EventSource,
     EventType,
     FileEvent,
-    is_approved_rename_provenance,
-    sign_provenance_payload,
-    sign_simulator_provenance,
+    trusted_rename,
 )
 
 _DEFAULT = object()
@@ -48,14 +47,10 @@ def _make_event(
         kwargs["old_path"] = old_path or "old.txt"
         kwargs["new_path"] = new_path or file_path
         if correlation_provenance is _DEFAULT:
-            kwargs["correlation_provenance"] = sign_provenance_payload(
-                CorrelationProvenanceType.PHASE3_CORRELATOR,
-                kwargs["old_path"],
-                kwargs["new_path"],
-            )
+            kwargs["correlation_provenance"] = "phase3_correlator:fixture"
         else:
             kwargs["correlation_provenance"] = correlation_provenance
-    return FileEvent(**kwargs)
+    return fixture_event(**kwargs)
 
 
 def _make_context(
@@ -111,10 +106,8 @@ def test_correlated_rename_provenance_via_normalizer():
     assert ev_rename.old_path == "docs/draft.docx"
     assert ev_rename.new_path == "docs/draft.docx.locked"
     assert ev_rename.correlation_provenance is not None
-    assert is_approved_rename_provenance(ev_rename.correlation_provenance) is True
-    assert "phase3_correlator:docs/draft.docx->docs/draft.docx.locked" in (
-        ev_rename.correlation_provenance
-    )
+    assert trusted_rename(ev_rename) is True
+    assert "phase3_correlator:" in (ev_rename.correlation_provenance)
 
 
 def test_unpaired_old_rename_cannot_inflate_rename_ratio():
@@ -408,7 +401,7 @@ def test_simulator_provenance_accepted_by_detection():
             event_type=EventType.RENAMED,
             old_path=f"file_{i}.txt",
             new_path=f"file_{i}.locked",
-            correlation_provenance=sign_simulator_provenance(f"batch_sim_{i}"),
+            correlation_provenance="simulator:fixture",
             monotonic_ns=base_ns + i * 1000,
         )
         for i in range(10)
@@ -468,7 +461,7 @@ def test_forged_provenance_without_hmac_is_treated_as_untrusted():
 
     # Verify provenance signature check fails
     for ev in events:
-        assert is_approved_rename_provenance(ev.correlation_provenance) is False
+        assert trusted_rename(ev) is False
 
     ctx = _make_context(events)
     # Window does not increment rename_pairs_count for unauthenticated provenance
@@ -491,7 +484,7 @@ def test_forged_provenance_with_tampered_hmac_rejected():
         new_path="doc.locked",
         correlation_provenance="phase3_correlator:doc.txt->doc.locked#badsignature1234",
     )
-    assert is_approved_rename_provenance(tampered.correlation_provenance) is False
+    assert trusted_rename(tampered) is False
 
 
 def test_serialization_roundtrip_preserves_trust_and_detects_tampering():
@@ -503,15 +496,15 @@ def test_serialization_roundtrip_preserves_trust_and_detects_tampering():
         old_path="secret.docx",
         new_path="secret.locked",
     )
-    assert is_approved_rename_provenance(ev.correlation_provenance) is True
+    assert trusted_rename(ev) is True
 
     # Serialize to JSON and deserialize
     serialized = ev.model_dump_json()
     deserialized = FileEvent.model_validate_json(serialized)
-    assert is_approved_rename_provenance(deserialized.correlation_provenance) is True
+    assert trusted_rename(deserialized) is True
 
     # Tamper with the old_path in serialized JSON
     tampered_json = serialized.replace("secret.docx", "other.docx")
     ev_tampered = FileEvent.model_validate_json(tampered_json)
     # Signature no longer matches the payload!
-    assert is_approved_rename_provenance(ev_tampered.correlation_provenance) is False
+    assert trusted_rename(ev_tampered) is False

@@ -6,7 +6,7 @@ from collections import Counter
 from kuyebiko.detection.context import DetectionContext
 from kuyebiko.detection.models import SignalFamily, SignalResult
 from kuyebiko.detection.signals.base import BaseSignalEvaluator
-from kuyebiko.models.events import EventType
+from kuyebiko.models.events import EventType, trusted_rename
 
 
 class ExtensionConvergenceSignalEvaluator(BaseSignalEvaluator):
@@ -69,7 +69,9 @@ class ExtensionConvergenceSignalEvaluator(BaseSignalEvaluator):
         rename_events = [
             e
             for e in context.events
-            if e.event_type == EventType.RENAMED and e.old_path and e.new_path
+            if e.event_type == EventType.RENAMED
+            and trusted_rename(e)
+            and not e.is_directory
         ]
 
         old_extensions: Counter[str] = Counter()

@@ -141,7 +141,18 @@ class InPlaceTransformationSignalEvaluator(AdvancedSignalEvaluator):
         non_dev_files = 0
         for path in modified_paths.keys():
             parts = [p.lower() for p in path.replace("\\", "/").split("/")]
-            if not any(part in _BENIGN_DEV_DIRS for part in parts):
+            if not (
+                parts[0] in _BENIGN_DEV_DIRS
+                and (
+                    posixpath.splitext(parts[-1])[1]
+                    in {".tmp", ".cache", ".obj", ".bin", ".o", ".pyc", ".pdb"}
+                    or (
+                        parts[:2] == [".git", "objects"]
+                        and parts[-1].endswith((".idx", ".pack"))
+                    )
+                    or (parts[0] == "node_modules" and parts[-1].endswith(".js"))
+                )
+            ):
                 non_dev_files += 1
 
         if unique_dirs_count > 0 and non_dev_files == 0:

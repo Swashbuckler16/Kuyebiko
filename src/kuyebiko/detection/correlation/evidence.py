@@ -64,8 +64,10 @@ def deduplicate_evidence(
         sig_id = sr.signal_id
         # Bound per-signal evidence to max_evidence
         sig_event_ids: list[str] = []
+        local_seen = set()
         for eid in sr.evidence_event_ids:
-            if eid not in sig_event_ids:
+            if eid not in local_seen:
+                local_seen.add(eid)
                 sig_event_ids.append(eid)
             if len(sig_event_ids) >= max_evidence:
                 break
