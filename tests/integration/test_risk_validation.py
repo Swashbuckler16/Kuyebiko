@@ -1,4 +1,4 @@
-"""Held-out replay suite for risk 7.0.0. Freeze seed and labels across comparisons."""
+"""Held-out replay suite for risk 12.5.0. Freeze seed and labels across comparisons."""
 
 from random import Random
 
@@ -57,7 +57,7 @@ def test_validation_at_high_threshold():
     observed = {}
     for workload, positive, risk in validation_cases():
         observed[workload] = (risk.score, risk.severity)
-        assert risk.model_version == "7.0.0" and risk.score is not None
+        assert risk.model_version == "12.5.0" and risk.score is not None
         alert = risk.severity in {"high", "critical"}
         counts[("T" if alert == positive else "F") + ("P" if alert else "N")] += 1
     assert observed == {

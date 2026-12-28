@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from kuyebiko.detection.calibration import impact
 from kuyebiko.models.incidents import IncidentConfidence as Confidence
 from kuyebiko.models.incidents import IncidentSeverity as Severity
 
@@ -13,7 +14,7 @@ if TYPE_CHECKING:
     from kuyebiko.detection.models import SignalResult
     from kuyebiko.detection.registry import SignalRegistry
 
-VERSION = "7.0.0"
+VERSION = "12.5.0"
 WEIGHTS = {
     "FS_BURST_WRITE": 20,
     "FS_RENAME_RATIO": 10,
@@ -74,6 +75,7 @@ class RiskDecision(AuditModel):
     contributions: tuple[Contribution, ...]
     gates: tuple[Gate, ...]
     limitations: tuple[str, ...]
+    calibration: str | None = None
 
     def markdown(self, outcome: str) -> str:
         lines = [
@@ -106,6 +108,7 @@ class RiskDecision(AuditModel):
             f"Risk {self.score}/100 ({self.numerator}/{self.denominator} points), "
             f"{self.severity} severity, {self.confidence} confidence. "
             f"Independent families {len(self.independent_families)}."
+            + (f" {self.calibration}." if self.calibration else "")
             + (
                 " Higher severity blocked by " + ", ".join(reasons) + "."
                 if reasons
@@ -225,9 +228,37 @@ def score_window(
                 rationale=reason or result.explanation,
             )
         )
+    fired_ids = {r.signal_id for r in rows if r.points}
+    policy_coverage = (
+        sum(r.weight for r in rows if not r.excluded) / potential if potential else 0
+    )
+    pattern = impact(context, by_id, fired_ids) if context else None
+    calibration = None
+    if pattern:
+        bonus_key = pattern.signal
+        bonus = pattern.extra_weight
+        calibration = (
+            f"{pattern.reason.capitalize()} across {pattern.paths} paths "
+            f"in {pattern.directories} directories over {pattern.span_seconds:.1f}s "
+            f"(+{bonus} weight)"
+        )
+    elif {"FS_DATA_DESTRUCTION", "FS_EXTENSION_CONVERGENCE"} <= fired_ids and (
+        {"FS_RECOVERY_INHIBITION", "FS_INDICATOR_REMOVAL"} & fired_ids
+    ):
+        bonus_key = "FS_DATA_DESTRUCTION"
+        bonus = 5
+        calibration = "Destruction with extension changes and interference (+5 weight)"
+    if calibration:
+        rows = [
+            r.model_copy(
+                update={"weight": r.weight + bonus, "points": r.points + bonus}
+            )
+            if r.signal_id == bonus_key
+            else r
+            for r in rows
+        ]
     numerator = sum(r.points for r in rows)
     denominator = sum(r.weight for r in rows if not r.excluded)
-    policy_coverage = denominator / potential if potential else 0
     score = (
         (200 * numerator + denominator) // (2 * denominator) if denominator else None
     )
@@ -267,17 +298,34 @@ def score_window(
     primary = relationships.has_primary_attack_indicator(
         [r.signal_id for r in rows if r.points]
     )
+    corroborated = bool(
+        fired_ids
+        & {
+            "FS_RECOVERY_INHIBITION",
+            "FS_INDICATOR_REMOVAL",
+            "FS_DATA_DESTRUCTION",
+            "FS_IN_PLACE_TRANSFORMATION",
+            "FS_LOW_AND_SLOW_ACTIVITY",
+        }
+    )
     for level, minimum, required, minimum_coverage in BANDS:
         failed = []
         if score is None or score < minimum:
             failed.append("score threshold")
+        # Impact has a dedicated High route. Do not invent independent votes
+        # or let one behavioral family reach Critical.
+        if pattern and level in {Severity.MEDIUM, Severity.HIGH}:
+            required = 1
+            minimum_coverage = max(minimum_coverage, 0.95)
+        if required and not corroborated:
+            failed.append("no corroborating impact")
         if count < required:
             failed.append("independent families")
         if policy_coverage < minimum_coverage:
             failed.append("policy coverage")
         if required and limitations:
             failed.append("evidence quality")
-        if required >= 3 and not primary:
+        if level in {Severity.HIGH, Severity.CRITICAL} and not primary:
             failed.append("primary indicator")
         if not failed:
             severity = level
@@ -292,6 +340,7 @@ def score_window(
         )
     return RiskDecision(
         model_version=VERSION,
+        calibration=calibration,
         score=score,
         severity=severity,
         confidence=confidence,

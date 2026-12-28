@@ -8,7 +8,7 @@ from collections import Counter
 from dataclasses import asdict
 from importlib.metadata import version
 
-from kuyebiko.application.corpus import CASES, SEEDS, VERSION, trace
+from kuyebiko.application.corpus import CASES, SEEDS, trace
 from kuyebiko.application.runtime import Runtime
 from kuyebiko.collectors.models import WindowsFileAction as Action
 from kuyebiko.detection.risk import BANDS, WEIGHTS
@@ -60,8 +60,8 @@ def classify(rows, levels):
     return result
 
 
-def evaluate(case, seed):
-    records = trace(case, seed)
+def evaluate(case, seed, generator=trace):
+    records = generator(case, seed)
     runtime = Runtime(replay=True, batch=256)
     runtime.start()
     try:
@@ -120,6 +120,7 @@ def evaluate(case, seed):
         severity=risk.severity,
         score=risk.score,
         confidence=risk.confidence,
+        calibration=risk.calibration,
         families=families,
         source_health=risk.source_health,
         telemetry=risk.telemetry_coverage,
@@ -132,11 +133,11 @@ def evaluate(case, seed):
     )
 
 
-def summarize(rows):
+def summarize(rows, cases=CASES, seeds=SEEDS):
     high = {"high", "critical"}
     primary = classify(rows, high)
-    total = len(CASES) * len(SEEDS)
-    expected = {f"{case.family}-{s}" for case in CASES for s in SEEDS}
+    total = len(cases) * len(seeds)
+    expected = {f"{case.family}-{s}" for case in cases for s in seeds}
     ids = {r["id"] for r in rows}
     if len(ids) != len(rows) or not ids <= expected:
         raise ValueError("Duplicate or unknown case")
@@ -158,7 +159,7 @@ def summarize(rows):
         severity_counts=dict(Counter(r["severity"] or "insufficient" for r in rows)),
         by_workload={
             case.family: classify([r for r in rows if r["family"] == case.family], high)
-            for case in CASES
+            for case in cases
         },
         family_votes=dict(Counter(f for r in rows for f in r["families"])),
         high_or_critical=primary,
@@ -173,12 +174,16 @@ def summarize(rows):
     )
 
 
-def validate(performance=False):
+def validate(performance=False, holdout=False):
+    if holdout:
+        from kuyebiko.application import holdout as dataset
+    else:
+        from kuyebiko.application import corpus as dataset
     runtime = Runtime(replay=True)
     report = dict(
         schema=1,
-        corpus=VERSION,
-        seeds=SEEDS,
+        corpus=dataset.VERSION,
+        seeds=dataset.SEEDS,
         model=MODEL,
         weights=WEIGHTS,
         thresholds={
@@ -203,8 +208,12 @@ def validate(performance=False):
             },
         ),
     )
-    rows = [evaluate(case, seed) for case in CASES for seed in SEEDS]
-    report.update(results=rows, summary=summarize(rows))
+    rows = [
+        evaluate(case, seed, dataset.trace)
+        for case in dataset.CASES
+        for seed in dataset.SEEDS
+    ]
+    report.update(results=rows, summary=summarize(rows, dataset.CASES, dataset.SEEDS))
     if performance:
         from kuyebiko.application.profiling import profiles
 

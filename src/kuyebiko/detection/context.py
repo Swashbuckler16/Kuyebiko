@@ -8,7 +8,7 @@ file modifications or outside I/O.
 from datetime import UTC, datetime
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, field_validator
 
 from kuyebiko.detection.models import WindowAggregateStats
 from kuyebiko.models.events import FileEvent, TelemetryQuality
@@ -22,6 +22,17 @@ class DetectionContext(BaseModel):
         extra="forbid",
         str_strip_whitespace=True,
     )
+
+    # Only the window builder can attest to complete, ordered path indexes.
+    _indexed: bool = PrivateAttr(default=False)
+
+    @property
+    def indexed_modifications(self) -> bool:
+        return (
+            self._indexed
+            and self.stats.modified_count == len(self.events)
+            and not self.stats.directory_operations_count
+        )
 
     root_id: str = Field(min_length=1)
     events: list[FileEvent] = Field(default_factory=list)

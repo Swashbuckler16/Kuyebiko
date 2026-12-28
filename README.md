@@ -51,12 +51,16 @@ privacy, configuration, filters and keyboard controls.
 
 ## Benchmarking and validation
 
-Run `kuyebiko validate` for the 75-case synthetic corpus. Add
-`--performance` to measure pipeline throughput, queue recovery and incident
-commit latency using disposable local fixtures. The [Phase 12 report](docs/phase-12.md)
-records 40% recall at High or Critical. At Medium or higher, 25 of 35
-benign examples also triggered. Continuous endpoint false-alert rates
-remain unmeasured.
+Run `kuyebiko validate` for the 75 calibration cases or add `--holdout`
+for 70 additional synthetic cases. Use `--performance` for local pipeline,
+backlog and incident commit measurements with disposable fixtures.
+
+[Phase 12.5 calibration](docs/phase-12-5.md) raised High or Critical
+detections from 10 to 25 of 25 positives on the [Phase 12 corpus](docs/phase-12.md).
+Benign Medium alerts fell from 25 to zero there. Ten decisions still lack
+three independent evidence families. All five ambiguous bulk document edits
+in the additional set reached High. Review confidence and supporting events
+before acting. Continuous endpoint false-alert rates remain unmeasured.
 
 ## Current scope
 

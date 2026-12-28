@@ -1,5 +1,7 @@
 # Phase 12 · Benchmark and validation report
 
+> Historical policy 7.0.0, available at commit `0a7395f`. See the [current calibration report](phase-12-5.md) for policy 12.5.0.
+
 **Model 7.0.0 missed 15 of 25 positive traces at High or Critical.**
 Lowering the threshold to Medium recovered five cases and flagged 25 of
 35 benign traces. Keep these results in mind when reviewing the dashboard.

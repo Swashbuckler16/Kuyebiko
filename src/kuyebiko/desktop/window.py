@@ -47,6 +47,7 @@ from kuyebiko.desktop.widgets import (
     panel,
     row,
 )
+from kuyebiko.detection.risk import VERSION
 from kuyebiko.models.incidents import IncidentStatus
 from kuyebiko.storage.incidents import TRANSITIONS
 
@@ -708,7 +709,7 @@ class Dashboard(QMainWindow):
         )
         box.addWidget(self.notify)
         policy = label(
-            "Risk model 7.0.0 opens cases from Medium severity. Live suppression "
+            f"Risk model {VERSION} opens cases from Medium severity. Live suppression "
             "is disabled. The unencrypted database and setup file stay on this device. "
             "Monitoring settings apply on the next start.",
             "muted",

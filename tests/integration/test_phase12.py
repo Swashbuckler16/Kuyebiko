@@ -51,15 +51,16 @@ def test_frozen_groups_and_bounds():
             )
 
 
-def test_validation_matches_published_holdout(monkeypatch, capsys):
-    monkeypatch.setattr(sys, "argv", ["kuyebiko", "validate"])
+@pytest.mark.parametrize("fresh", [False, True])
+def test_validation_matches_published_holdout(monkeypatch, capsys, fresh):
+    docs = Path(__file__).resolve().parents[2] / "docs"
+    filename = "phase-12-5-holdout.json" if fresh else "phase-12-5-results.json"
+    monkeypatch.setattr(
+        sys, "argv", ["kuyebiko", "validate"] + (["--holdout"] if fresh else [])
+    )
     main()
     report = json.loads(capsys.readouterr().out)
-    published = json.loads(
-        (Path(__file__).resolve().parents[2] / "docs/phase-12-results.json").read_text(
-            encoding="utf-8-sig"
-        )
-    )
+    published = json.loads((docs / filename).read_text(encoding="utf-8-sig"))
     for key in (
         "summary",
         "results",
@@ -74,10 +75,25 @@ def test_validation_matches_published_holdout(monkeypatch, capsys):
     assert "performance" not in report
     summary = report["summary"]
     assert summary["traceability"] == summary["delivery_fraction"] == 1
-    assert summary["cases"] == 75 and summary["labelled_complete"] == 60
+    assert summary["cases"] == (70 if fresh else 75)
+    assert summary["labelled_complete"] == (55 if fresh else 60)
+    assert summary["high_or_critical"]["fp"] == 0
+    assert summary["high_or_critical"]["fn"] == 0
+    assert summary["medium_or_higher"]["fp"] <= (6 if fresh else 0)
+    if fresh:
+        assert not set(report["seeds"]) & set(SEEDS)
+    else:
+        baseline = json.loads(
+            (docs / "phase-12-results.json").read_text(encoding="utf-8-sig")
+        )
+        assert summarize(baseline["results"]) == baseline["summary"]
+        for current, old in zip(report["results"], baseline["results"], strict=True):
+            for key in ("id", "trace_sha256", "label", "min_families", "expected_band"):
+                assert current[key] == old[key]
+        assert len(summary["expectation_misses"]) == 10
     assert summary["false_high_per_endpoint_day"] is None
     assert len(summary["unscorable"]) == 10
-    assert len({r["trace_sha256"] for r in report["results"]}) == 75
+    assert len({r["trace_sha256"] for r in report["results"]}) == summary["cases"]
     assert all(
         r["matches_expected"] for r in report["results"] if r["label"] == "fault"
     )

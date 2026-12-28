@@ -108,16 +108,29 @@ class RecoveryInhibitionSignalEvaluator(AdvancedSignalEvaluator):
         strong_recovery_events = []
         weak_recovery_events = []
 
-        for e in context.events:
-            # We look for destructive actions on recovery artifacts
-            if e.event_type not in (EventType.DELETED, EventType.MODIFIED):
+        # Negative filter only for complete window indexes. Process evidence
+        # below is evaluated even when no recovery paths are present.
+        possible = (
+            not context._indexed
+            or bool(
+                (_STRONG_RECOVERY_EXTENSIONS | _WEAK_RECOVERY_EXTENSIONS).intersection(
+                    context.stats.unique_extensions
+                )
+            )
+            or any(
+                "/" + token + "/" in "/" + folder.lower() + "/"
+                for folder in context.stats.unique_directories
+                for token in (*_STRONG_RECOVERY_PATHS, "$recycle.bin")
+            )
+        )
+        for e in context.events if possible else ():
+            if (
+                e.event_type not in (EventType.DELETED, EventType.MODIFIED)
+                or e.is_directory
+            ):
                 continue
-
             path_norm = e.file_path.lower().replace("\\", "/")
             _, ext = posixpath.splitext(path_norm)
-
-            if e.is_directory:
-                continue
             folder = "/" + posixpath.dirname(path_norm) + "/"
             recovery_folder = any(
                 "/" + pat + "/" in folder for pat in _STRONG_RECOVERY_PATHS

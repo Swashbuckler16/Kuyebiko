@@ -1,0 +1,346 @@
+[
+  {
+    "version": "0a7395f",
+    "one": {
+      "name": "sustained",
+      "roots": 1,
+      "capacity": 10000,
+      "submitted": 10000,
+      "delay_seconds": 0.0,
+      "accepted": 10000,
+      "processed": 10000,
+      "dropped": 0,
+      "failed": 0,
+      "peak_queue": 9232,
+      "queue_recovered": null,
+      "degraded_evaluations": 0,
+      "evaluation_errors": 0,
+      "seconds": 3.7527,
+      "cpu_seconds": 3.4844,
+      "cpu_percent_one_core": 92.85,
+      "processed_per_second": 2664.76,
+      "peak_working_set_bytes": 107790336,
+      "pipeline_ms": {
+        "n": 10000,
+        "p50": 1004.883,
+        "p95": 3158.694,
+        "p99": 3310.194
+      },
+      "evaluation_ms": {
+        "n": 40,
+        "p50": 73.936,
+        "p95": 134.392,
+        "p99": 146.929
+      }
+    },
+    "four": {
+      "name": "multi_root",
+      "roots": 4,
+      "capacity": 10000,
+      "submitted": 10000,
+      "delay_seconds": 0.0,
+      "accepted": 10000,
+      "processed": 10000,
+      "dropped": 0,
+      "failed": 0,
+      "peak_queue": 8998,
+      "queue_recovered": null,
+      "degraded_evaluations": 0,
+      "evaluation_errors": 0,
+      "seconds": 1.7408,
+      "cpu_seconds": 1.6875,
+      "cpu_percent_one_core": 96.94,
+      "processed_per_second": 5744.33,
+      "peak_working_set_bytes": 137756672,
+      "pipeline_ms": {
+        "n": 10000,
+        "p50": 558.728,
+        "p95": 1357.703,
+        "p99": 1389.496
+      },
+      "evaluation_ms": {
+        "n": 40,
+        "p50": 24.357,
+        "p95": 45.044,
+        "p99": 46.586
+      }
+    },
+    "latency": {
+      "scenario": "phase11/mixed",
+      "batch": 62,
+      "first_seed": 1700,
+      "notification_ms": {
+        "n": 20,
+        "p50": 16.867,
+        "p95": 24.788,
+        "p99": 46.798
+      },
+      "commit_ms": {
+        "n": 20,
+        "p50": 114.007,
+        "p95": 145.02,
+        "p99": 175.798
+      }
+    }
+  },
+  {
+    "version": "12.5",
+    "one": {
+      "name": "sustained",
+      "roots": 1,
+      "capacity": 10000,
+      "submitted": 10000,
+      "delay_seconds": 0.0,
+      "target_per_second": null,
+      "queue_depth_each_second": [],
+      "accepted": 10000,
+      "processed": 10000,
+      "dropped": 0,
+      "failed": 0,
+      "peak_queue": 8673,
+      "queue_recovered": null,
+      "degraded_evaluations": 0,
+      "evaluation_errors": 0,
+      "seconds": 1.4565,
+      "cpu_seconds": 1.4219,
+      "cpu_percent_one_core": 97.62,
+      "processed_per_second": 6865.88,
+      "peak_working_set_bytes": 107593728,
+      "pipeline_ms": {
+        "n": 10000,
+        "p50": 511.602,
+        "p95": 1117.33,
+        "p99": 1176.642
+      },
+      "evaluation_ms": {
+        "n": 40,
+        "p50": 16.544,
+        "p95": 33.976,
+        "p99": 39.192
+      }
+    },
+    "four": {
+      "name": "multi_root",
+      "roots": 4,
+      "capacity": 10000,
+      "submitted": 10000,
+      "delay_seconds": 0.0,
+      "target_per_second": null,
+      "queue_depth_each_second": [],
+      "accepted": 10000,
+      "processed": 10000,
+      "dropped": 0,
+      "failed": 0,
+      "peak_queue": 8510,
+      "queue_recovered": null,
+      "degraded_evaluations": 0,
+      "evaluation_errors": 0,
+      "seconds": 1.0987,
+      "cpu_seconds": 1.0469,
+      "cpu_percent_one_core": 95.29,
+      "processed_per_second": 9102.03,
+      "peak_working_set_bytes": 138018816,
+      "pipeline_ms": {
+        "n": 10000,
+        "p50": 420.027,
+        "p95": 798.541,
+        "p99": 810.017
+      },
+      "evaluation_ms": {
+        "n": 40,
+        "p50": 6.916,
+        "p95": 11.937,
+        "p99": 13.459
+      }
+    },
+    "latency": {
+      "scenario": "phase11/mixed",
+      "batch": 62,
+      "first_seed": 1700,
+      "notification_ms": {
+        "n": 20,
+        "p50": 14.762,
+        "p95": 26.861,
+        "p99": 33.531
+      },
+      "commit_ms": {
+        "n": 20,
+        "p50": 67.84,
+        "p95": 108.764,
+        "p99": 111.048
+      }
+    }
+  },
+  {
+    "version": "12.5",
+    "one": {
+      "name": "sustained",
+      "roots": 1,
+      "capacity": 10000,
+      "submitted": 10000,
+      "delay_seconds": 0.0,
+      "target_per_second": null,
+      "queue_depth_each_second": [],
+      "accepted": 10000,
+      "processed": 10000,
+      "dropped": 0,
+      "failed": 0,
+      "peak_queue": 8464,
+      "queue_recovered": null,
+      "degraded_evaluations": 0,
+      "evaluation_errors": 0,
+      "seconds": 1.5095,
+      "cpu_seconds": 1.5156,
+      "cpu_percent_one_core": 100.4,
+      "processed_per_second": 6624.63,
+      "peak_working_set_bytes": 107593728,
+      "pipeline_ms": {
+        "n": 10000,
+        "p50": 505.616,
+        "p95": 1145.163,
+        "p99": 1202.792
+      },
+      "evaluation_ms": {
+        "n": 40,
+        "p50": 17.652,
+        "p95": 33.395,
+        "p99": 38.551
+      }
+    },
+    "four": {
+      "name": "multi_root",
+      "roots": 4,
+      "capacity": 10000,
+      "submitted": 10000,
+      "delay_seconds": 0.0,
+      "target_per_second": null,
+      "queue_depth_each_second": [],
+      "accepted": 10000,
+      "processed": 10000,
+      "dropped": 0,
+      "failed": 0,
+      "peak_queue": 8505,
+      "queue_recovered": null,
+      "degraded_evaluations": 0,
+      "evaluation_errors": 0,
+      "seconds": 1.0385,
+      "cpu_seconds": 1.0312,
+      "cpu_percent_one_core": 99.31,
+      "processed_per_second": 9629.58,
+      "peak_working_set_bytes": 138149888,
+      "pipeline_ms": {
+        "n": 10000,
+        "p50": 395.878,
+        "p95": 750.619,
+        "p99": 763.125
+      },
+      "evaluation_ms": {
+        "n": 40,
+        "p50": 7.159,
+        "p95": 10.765,
+        "p99": 17.251
+      }
+    },
+    "latency": {
+      "scenario": "phase11/mixed",
+      "batch": 62,
+      "first_seed": 1700,
+      "notification_ms": {
+        "n": 20,
+        "p50": 15.482,
+        "p95": 20.922,
+        "p99": 33.722
+      },
+      "commit_ms": {
+        "n": 20,
+        "p50": 77.417,
+        "p95": 96.855,
+        "p99": 131.546
+      }
+    }
+  },
+  {
+    "version": "0a7395f",
+    "one": {
+      "name": "sustained",
+      "roots": 1,
+      "capacity": 10000,
+      "submitted": 10000,
+      "delay_seconds": 0.0,
+      "accepted": 10000,
+      "processed": 10000,
+      "dropped": 0,
+      "failed": 0,
+      "peak_queue": 8947,
+      "queue_recovered": null,
+      "degraded_evaluations": 0,
+      "evaluation_errors": 0,
+      "seconds": 3.7282,
+      "cpu_seconds": 3.5781,
+      "cpu_percent_one_core": 95.98,
+      "processed_per_second": 2682.29,
+      "peak_working_set_bytes": 108670976,
+      "pipeline_ms": {
+        "n": 10000,
+        "p50": 1036.158,
+        "p95": 3061.44,
+        "p99": 3221.767
+      },
+      "evaluation_ms": {
+        "n": 40,
+        "p50": 70.222,
+        "p95": 142.096,
+        "p99": 156.74
+      }
+    },
+    "four": {
+      "name": "multi_root",
+      "roots": 4,
+      "capacity": 10000,
+      "submitted": 10000,
+      "delay_seconds": 0.0,
+      "accepted": 10000,
+      "processed": 10000,
+      "dropped": 0,
+      "failed": 0,
+      "peak_queue": 8550,
+      "queue_recovered": null,
+      "degraded_evaluations": 0,
+      "evaluation_errors": 0,
+      "seconds": 1.8213,
+      "cpu_seconds": 1.7188,
+      "cpu_percent_one_core": 94.37,
+      "processed_per_second": 5490.45,
+      "peak_working_set_bytes": 138964992,
+      "pipeline_ms": {
+        "n": 10000,
+        "p50": 493.163,
+        "p95": 1366.416,
+        "p99": 1399.671
+      },
+      "evaluation_ms": {
+        "n": 40,
+        "p50": 24.346,
+        "p95": 52.219,
+        "p99": 65.766
+      }
+    },
+    "latency": {
+      "scenario": "phase11/mixed",
+      "batch": 62,
+      "first_seed": 1700,
+      "notification_ms": {
+        "n": 20,
+        "p50": 18.766,
+        "p95": 29.502,
+        "p99": 34.017
+      },
+      "commit_ms": {
+        "n": 20,
+        "p50": 111.379,
+        "p95": 141.685,
+        "p99": 181.696
+      }
+    }
+  }
+]

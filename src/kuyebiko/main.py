@@ -52,7 +52,12 @@ def main():
         help="Observe new System and Security log-clear events",
     )
     validation = commands.add_parser(
-        "validate", help="Score the Phase 12 synthetic holdout"
+        "validate", help="Score the Phase 12 calibration corpus"
+    )
+    validation.add_argument(
+        "--holdout",
+        action="store_true",
+        help="Use the independent Phase 12.5 synthetic scenarios",
     )
     validation.add_argument(
         "--performance",
@@ -150,7 +155,11 @@ def main():
     if args.command == "validate":
         from kuyebiko.application.validation import validate
 
-        print(json.dumps(validate(args.performance), indent=2, allow_nan=False))
+        print(
+            json.dumps(
+                validate(args.performance, args.holdout), indent=2, allow_nan=False
+            )
+        )
         return
     if args.command == "benchmark":
         from kuyebiko.application.benchmark import benchmark

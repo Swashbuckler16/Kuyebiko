@@ -1,5 +1,7 @@
 # Phase 7 decision record · model 7.0.0
 
+> Historical policy 7.0.0, available at commit `0a7395f`. See the [current calibration report](phase-12-5.md) for policy 12.5.0.
+
 Use `DetectionResult.risk` and the CLI's matching JSON object for triage.
 The integer score measures weighted activity. Severity accounts for the
 quality and independence of the evidence. Confidence describes support

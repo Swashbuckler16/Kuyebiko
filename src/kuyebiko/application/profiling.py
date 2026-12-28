@@ -27,7 +27,7 @@ def percentiles(values):
     }
 
 
-def workload(name, count, roots=1, delay=0.0):
+def workload(name, count, roots=1, delay=0.0, rate=None):
     saturation = name == "saturation"
     runtime = Runtime(replay=True, capacity=32 if saturation else 10000)
     pipeline = []
@@ -68,6 +68,7 @@ def workload(name, count, roots=1, delay=0.0):
         )
 
     runtime.start()
+    backlog = []
     recovered = None
     started = time.perf_counter()
     cpu = time.process_time()
@@ -75,6 +76,10 @@ def workload(name, count, roots=1, delay=0.0):
         if not count:
             time.sleep(2)
         for i in range(count):
+            if rate and i % 100 == 0:
+                time.sleep(max(0, started + i / rate - time.perf_counter()))
+                if i and i % rate == 0:
+                    backlog.append(runtime.pipeline.snapshot().current_queue_depth)
             submit(i)
             if saturation and i == 0 and not entered.wait(5):
                 raise TimeoutError("Worker did not start")
@@ -105,6 +110,8 @@ def workload(name, count, roots=1, delay=0.0):
         capacity=stats.queue_capacity,
         submitted=count + int(saturation),
         delay_seconds=delay,
+        target_per_second=rate,
+        queue_depth_each_second=backlog,
         accepted=stats.ingestion.total_accepted,
         processed=delivered,
         dropped=stats.known_application_dropped,
@@ -220,6 +227,7 @@ def profiles():
         workload("moderate", 250, delay=0.004),
         workload("sustained", 10000),
         workload("multi_root", 10000, roots=4),
+        workload("paced", 30000, rate=2000),
         workload("saturation", 34),
     ]
     if tracemalloc.is_tracing():

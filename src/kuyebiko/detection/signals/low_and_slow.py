@@ -7,7 +7,6 @@ files across multiple user directories.
 """
 
 import posixpath
-from collections import Counter
 from typing import Any
 
 from kuyebiko.detection.advanced.contracts import (
@@ -114,22 +113,27 @@ class LowAndSlowSignalEvaluator(AdvancedSignalEvaluator):
             )
 
         # Collect transformation events (modified, deleted, renamed)
-        transform_events = []
-        affected_dirs: Counter[str] = Counter()
-        affected_files: Counter[str] = Counter()
+        if eval_ctx.indexed_modifications:
+            transform_events = eval_ctx.events
+            affected_files = eval_ctx.stats.unique_relative_paths
+            affected_dirs = eval_ctx.stats.unique_directories
+        else:
+            transform_events = []
+            affected_dirs: set[str] = set()
+            affected_files: set[str] = set()
 
-        for e in events:
-            if e.event_type == EventType.RENAMED and not trusted_rename(e):
-                continue
-            if e.event_type in (
-                EventType.MODIFIED,
-                EventType.DELETED,
-                EventType.RENAMED,
-            ):
-                transform_events.append(e)
-                affected_files[e.file_path] += 1
-                dirname = posixpath.dirname(e.file_path)
-                affected_dirs[dirname] += 1
+            for e in events:
+                if e.event_type == EventType.RENAMED and not trusted_rename(e):
+                    continue
+                if e.event_type in (
+                    EventType.MODIFIED,
+                    EventType.DELETED,
+                    EventType.RENAMED,
+                ):
+                    transform_events.append(e)
+                    affected_files.add(e.file_path)
+                    dirname = posixpath.dirname(e.file_path)
+                    affected_dirs.add(dirname)
 
         transform_count = len(transform_events)
         transform_ratio = transform_count / total_events if total_events > 0 else 0.0
@@ -147,8 +151,12 @@ class LowAndSlowSignalEvaluator(AdvancedSignalEvaluator):
             )
 
         # Measure temporal distribution span across the window
-        earliest_ns = min(e.monotonic_ns for e in transform_events)
-        latest_ns = max(e.monotonic_ns for e in transform_events)
+        if eval_ctx._indexed:
+            earliest_ns = transform_events[0].monotonic_ns
+            latest_ns = transform_events[-1].monotonic_ns
+        else:
+            earliest_ns = min(e.monotonic_ns for e in transform_events)
+            latest_ns = max(e.monotonic_ns for e in transform_events)
         time_span_seconds = max(0.001, (latest_ns - earliest_ns) / 1_000_000_000)
 
         effective_duration = max(time_span_seconds, eval_ctx.window_duration_seconds)
@@ -160,7 +168,7 @@ class LowAndSlowSignalEvaluator(AdvancedSignalEvaluator):
         # Exclude workloads strictly confined to temporary scratch folders
         is_confined_to_scratch = False
         non_scratch_files = 0
-        for path in affected_files.keys():
+        for path in affected_files:
             parts = [p.lower() for p in path.replace("\\", "/").split("/")]
             if not (
                 parts[0] in _BENIGN_SCRATCH_DIRS
@@ -175,6 +183,7 @@ class LowAndSlowSignalEvaluator(AdvancedSignalEvaluator):
                 )
             ):
                 non_scratch_files += 1
+                break
 
         if unique_dirs_count > 0 and non_scratch_files == 0:
             is_confined_to_scratch = True
@@ -203,10 +212,10 @@ class LowAndSlowSignalEvaluator(AdvancedSignalEvaluator):
             dir_factor = min(1.0, unique_dirs_count / (self._min_directories * 2))
             severity = min(1.0, 0.65 + 0.20 * span_factor + 0.15 * dir_factor)
 
-        evidence_ids = [e.event_id for e in transform_events]
+        evidence_ids = [e.event_id for e in transform_events] if triggered else []
 
         if triggered:
-            top_dirs = sorted(affected_dirs.keys())[:5]
+            top_dirs = sorted(affected_dirs)[:5]
             explanation = (
                 f"Distributed low-and-slow transformation detected (T1486): "
                 f"{transform_count} operations across {unique_dirs_count} directories "
@@ -256,6 +265,6 @@ class LowAndSlowSignalEvaluator(AdvancedSignalEvaluator):
             observed_metric=round(event_rate, 2),
             explanation=explanation,
             severity_score=round(severity, 3),
-            evidence_event_ids=evidence_ids if triggered else [],
+            evidence_event_ids=evidence_ids,
             metadata=metadata,
         )

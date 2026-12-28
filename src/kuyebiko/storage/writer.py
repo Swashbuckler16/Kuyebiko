@@ -19,6 +19,8 @@ class IncidentWriter:
         self.store = store
         self.queue = Queue(capacity)
         self.ready = Event()
+        self.loop = None
+        self.wake = asyncio.Event()
         self.stopping = Event()
         self.failures = 0
         self.dropped = 0
@@ -36,11 +38,21 @@ class IncidentWriter:
 
     def __exit__(self, kind, value, tb):
         self.stopping.set()
+        self._notify()
         self.thread.join()
         if kind is None and (self.error or self.failures or self.dropped):
             raise RuntimeError(
                 f"Storage incomplete: {self.failures} failures, {self.dropped} dropped"
             ) from self.error
+
+    def _notify(self):
+        if self.loop is not None:
+            try:
+                self.loop.call_soon_threadsafe(self.wake.set)
+            except RuntimeError:
+                # A failed worker may have already closed its loop.
+                if not self.loop.is_closed():
+                    raise
 
     def submit(self, result, context):
         if relevant(result):
@@ -48,6 +60,7 @@ class IncidentWriter:
                 if self.stopping.is_set() or self.error:
                     raise Full
                 self.queue.put_nowait((result, context))
+                self._notify()
             except Full:
                 self.dropped += 1
                 log.error("Incident storage gap, dropped %d", self.dropped)
@@ -65,6 +78,7 @@ class IncidentWriter:
     async def _run(self):
         try:
             await self.store.db.initialize()
+            self.loop = asyncio.get_running_loop()
             self.ready.set()
             cleanup = 0
             verify_due = 0
@@ -79,8 +93,14 @@ class IncidentWriter:
                         verify_due = time.monotonic() + 60
                         async with self.store.transaction():
                             pass
+                    self.wake.clear()
                     if self.queue.empty():
-                        await asyncio.sleep(0.05)
+                        if not self.stopping.is_set():
+                            delay = max(0, min(cleanup, verify_due) - time.monotonic())
+                            try:
+                                await asyncio.wait_for(self.wake.wait(), timeout=delay)
+                            except TimeoutError:
+                                pass
                     else:
                         await self.store.record(*self.queue.get_nowait())
                 except Exception as exc:

@@ -1,4 +1,4 @@
-"""Frozen synthetic calibration and evaluation cases for policy 7.0.0."""
+"""Frozen synthetic calibration and evaluation cases for policy 12.5.0."""
 
 from datetime import UTC, datetime, timedelta
 from random import Random
@@ -69,7 +69,7 @@ def test_default_reachability_and_replay(extended, expected):
         DetectionResult.model_validate_json(result.model_dump_json()).risk == decision
     )
     assert RiskDecision.model_validate_json(decision.model_dump_json()) == decision
-    assert decision.model_version == "7.0.0"
+    assert decision.model_version == "12.5.0"
     candidate = result.incident_candidate()
     assert candidate.evaluation_id == result.evaluation_id
     assert candidate.model_version == decision.model_version

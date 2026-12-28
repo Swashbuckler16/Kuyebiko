@@ -7,7 +7,6 @@ strains that overwrite file contents directly.
 """
 
 import posixpath
-from collections import Counter
 from typing import Any
 
 from kuyebiko.detection.advanced.contracts import (
@@ -117,16 +116,21 @@ class InPlaceTransformationSignalEvaluator(AdvancedSignalEvaluator):
             )
 
         # Filter modification events on files (exclude directory modifications)
-        modified_events = []
-        modified_paths: Counter[str] = Counter()
-        modified_dirs: Counter[str] = Counter()
+        if context.indexed_modifications:
+            modified_events = context.events
+            modified_paths = context.stats.unique_relative_paths
+            modified_dirs = context.stats.unique_directories
+        else:
+            modified_events = []
+            modified_paths: set[str] = set()
+            modified_dirs: set[str] = set()
 
-        for e in context.events:
-            if e.event_type == EventType.MODIFIED and not e.is_directory:
-                modified_events.append(e)
-                modified_paths[e.file_path] += 1
-                dirname = posixpath.dirname(e.file_path)
-                modified_dirs[dirname] += 1
+            for e in context.events:
+                if e.event_type == EventType.MODIFIED and not e.is_directory:
+                    modified_events.append(e)
+                    modified_paths.add(e.file_path)
+                    dirname = posixpath.dirname(e.file_path)
+                    modified_dirs.add(dirname)
 
         unique_files_count = len(modified_paths)
         unique_dirs_count = len(modified_dirs)
@@ -138,8 +142,14 @@ class InPlaceTransformationSignalEvaluator(AdvancedSignalEvaluator):
 
         # Check if modifications are strictly confined to developer scratch / cache dirs
         is_confined_to_dev = False
-        non_dev_files = 0
-        for path in modified_paths.keys():
+        dev_candidates = modified_paths
+        if context.indexed_modifications and not any(
+            directory.partition("/")[0].lower() in _BENIGN_DEV_DIRS
+            for directory in modified_dirs
+        ):
+            dev_candidates = ()
+        non_dev_files = unique_files_count - len(dev_candidates)
+        for path in dev_candidates:
             parts = [p.lower() for p in path.replace("\\", "/").split("/")]
             if not (
                 parts[0] in _BENIGN_DEV_DIRS
@@ -189,10 +199,10 @@ class InPlaceTransformationSignalEvaluator(AdvancedSignalEvaluator):
             if is_confined_to_dev:
                 severity = max(0.50, severity - 0.15)
 
-        evidence_ids = [e.event_id for e in modified_events]
+        evidence_ids = [e.event_id for e in modified_events] if triggered else []
 
         if triggered:
-            top_dirs = sorted(modified_dirs.keys())[:5]
+            top_dirs = sorted(modified_dirs)[:5]
             explanation = (
                 f"Suspicious in-place file transformation detected (T1486): "
                 f"{unique_files_count} unique files modified across "
@@ -239,6 +249,6 @@ class InPlaceTransformationSignalEvaluator(AdvancedSignalEvaluator):
             observed_metric=round(mod_ratio, 4),
             explanation=explanation,
             severity_score=round(severity, 3),
-            evidence_event_ids=evidence_ids if triggered else [],
+            evidence_event_ids=evidence_ids,
             metadata=metadata,
         )

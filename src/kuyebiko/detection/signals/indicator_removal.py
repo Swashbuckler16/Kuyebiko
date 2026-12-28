@@ -71,7 +71,11 @@ class IndicatorRemovalSignalEvaluator(AdvancedSignalEvaluator):
         evidence_events = []
 
         # 1. Inspect filesystem deletions of critical logs
-        for e in context.events:
+        for e in (
+            context.events
+            if not context._indexed or context.stats.deleted_count
+            else ()
+        ):
             if e.event_type != EventType.DELETED or e.is_directory:
                 continue
 

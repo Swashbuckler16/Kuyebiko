@@ -70,9 +70,8 @@ def _build_context_for_window(
     is_degraded = bool(active_reasons)
     reason = "; ".join(active_reasons) if active_reasons else None
 
-    return DetectionContext(
+    snapshot = DetectionContext(
         root_id=root_id,
-        events=events,
         stats=stats,
         evaluated_monotonic_ns=clock_ns,
         window_start_utc=start_utc,
@@ -83,6 +82,9 @@ def _build_context_for_window(
         uncounted_kernel_loss=upstream_kernel_loss,
         config=config or {},
     )
+    # The window already contains validated FileEvent instances in time order.
+    snapshot._indexed = True
+    return snapshot.model_copy(update={"events": events})
 
 
 class RootMultiHorizonWindow:
