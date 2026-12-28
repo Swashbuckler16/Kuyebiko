@@ -1,5 +1,7 @@
 # Phase 12.5 · Detection calibration and optimization
 
+> Historical results at commit `96dd3d8`. [Policy 12.5.1](phase-12-5-1.md) restores the three-family High gate.
+
 Policy 12.5.0 recovered the three previously missed synthetic groups at High.
 **Ten alerts still lack three independent evidence families.** Treat these
 as requests for investigation. The detector cannot establish malicious intent

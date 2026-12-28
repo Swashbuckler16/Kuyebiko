@@ -9,7 +9,7 @@ from dataclasses import asdict
 from importlib.metadata import version
 
 from kuyebiko.application.corpus import CASES, SEEDS, trace
-from kuyebiko.application.runtime import Runtime
+from kuyebiko.application.runtime import HISTORY_LIMIT, Runtime
 from kuyebiko.collectors.models import WindowsFileAction as Action
 from kuyebiko.detection.risk import BANDS, WEIGHTS
 from kuyebiko.detection.risk import VERSION as MODEL
@@ -191,7 +191,7 @@ def validate(performance=False, holdout=False):
         },
         bands=BANDS,
         source="synthetic",
-        horizon_capacity=10000,
+        horizon_capacity=HISTORY_LIMIT,
         batch=256,
         queue_capacity=10000,
         root_limit=runtime.engine.correlator.root_limit,

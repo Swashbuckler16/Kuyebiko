@@ -12,17 +12,30 @@ from kuyebiko.models.events import EventSource
 from kuyebiko.processing.deduplication import EventDeduplicator
 from kuyebiko.processing.pipeline import EventPipeline
 
+# Per-root ceiling, including headroom for the 30k paced stress profile.
+HISTORY_LIMIT = 32768
+
 
 class Runtime:
     """Evaluate batches on the worker and flush sparse tails on a timer or stop."""
 
-    def __init__(self, *, replay=False, batch=256, capacity=10000, feeds=()):
+    def __init__(
+        self,
+        *,
+        replay=False,
+        batch=256,
+        capacity=10000,
+        feeds=(),
+        history_limit=HISTORY_LIMIT,
+    ):
         self.telemetry = OptionalTelemetry(feeds)
         if replay and feeds:
             raise ValueError("Optional sources require live monitoring")
         self.engine = DetectionEngine(
             correlator=MultiHorizonSlidingWindow(
-                max_events_per_horizon={"short": 10000, "medium": 10000, "long": 10000}
+                max_events_per_horizon=dict.fromkeys(
+                    ("short", "medium", "long"), history_limit
+                )
             ),
             eval_interval_events=batch,
             batch_mutations=True,

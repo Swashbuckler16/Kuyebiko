@@ -14,7 +14,7 @@ if TYPE_CHECKING:
     from kuyebiko.detection.models import SignalResult
     from kuyebiko.detection.registry import SignalRegistry
 
-VERSION = "12.5.0"
+VERSION = "12.5.1"
 WEIGHTS = {
     "FS_BURST_WRITE": 20,
     "FS_RENAME_RATIO": 10,
@@ -312,10 +312,10 @@ def score_window(
         failed = []
         if score is None or score < minimum:
             failed.append("score threshold")
-        # Impact has a dedicated High route. Do not invent independent votes
-        # or let one behavioral family reach Critical.
+        # Impact alone warrants investigation. High still needs independent support.
         if pattern and level in {Severity.MEDIUM, Severity.HIGH}:
-            required = 1
+            if level == Severity.MEDIUM:
+                required = 1
             minimum_coverage = max(minimum_coverage, 0.95)
         if required and not corroborated:
             failed.append("no corroborating impact")

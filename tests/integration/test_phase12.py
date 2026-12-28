@@ -54,7 +54,7 @@ def test_frozen_groups_and_bounds():
 @pytest.mark.parametrize("fresh", [False, True])
 def test_validation_matches_published_holdout(monkeypatch, capsys, fresh):
     docs = Path(__file__).resolve().parents[2] / "docs"
-    filename = "phase-12-5-holdout.json" if fresh else "phase-12-5-results.json"
+    filename = "phase-12-5-1-holdout.json" if fresh else "phase-12-5-1-results.json"
     monkeypatch.setattr(
         sys, "argv", ["kuyebiko", "validate"] + (["--holdout"] if fresh else [])
     )
@@ -78,7 +78,13 @@ def test_validation_matches_published_holdout(monkeypatch, capsys, fresh):
     assert summary["cases"] == (70 if fresh else 75)
     assert summary["labelled_complete"] == (55 if fresh else 60)
     assert summary["high_or_critical"]["fp"] == 0
-    assert summary["high_or_critical"]["fn"] == 0
+    assert summary["high_or_critical"]["fn"] == 10
+    assert summary["medium_or_higher"]["fn"] == 0
+    for row in report["results"]:
+        if row["severity"] in {"high", "critical"}:
+            assert len(row["families"]) >= 3
+        if row["family"] == "bulk_document_edit":
+            assert row["severity"] == "medium"
     assert summary["medium_or_higher"]["fp"] <= (6 if fresh else 0)
     if fresh:
         assert not set(report["seeds"]) & set(SEEDS)

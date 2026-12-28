@@ -51,13 +51,19 @@ def main():
         action="store_true",
         help="Observe new System and Security log-clear events",
     )
+    observation = commands.add_parser(
+        "observe",
+        help="Measure live alert episodes on one supervised folder, recursively",
+    )
+    observation.add_argument("folder", type=Path)
+    observation.add_argument("--seconds", required=True, type=int)
     validation = commands.add_parser(
         "validate", help="Score the Phase 12 calibration corpus"
     )
     validation.add_argument(
         "--holdout",
         action="store_true",
-        help="Use the independent Phase 12.5 synthetic scenarios",
+        help="Use the additional Phase 12.5 regression scenarios",
     )
     validation.add_argument(
         "--performance",
@@ -103,6 +109,17 @@ def main():
     incidents.add_argument("--limit", type=int, default=100)
     incidents.add_argument("--offset", type=int, default=0)
     args = parser.parse_args()
+    if args.command == "observe":
+        from kuyebiko.application.exposure import observe_folder
+
+        try:
+            report = observe_folder(args.folder, args.seconds)
+        except (ValueError, OSError) as exc:
+            parser.error(str(exc))
+        print(json.dumps(report, indent=2))
+        if report["issues"]:
+            raise SystemExit(1)
+        return
     if args.command == "simulate":
         if not 0 <= args.seed <= 2147483647:
             parser.error("Seed must be between 0 and 2147483647")

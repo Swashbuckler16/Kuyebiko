@@ -55,12 +55,16 @@ Run `kuyebiko validate` for the 75 calibration cases or add `--holdout`
 for 70 additional synthetic cases. Use `--performance` for local pipeline,
 backlog and incident commit measurements with disposable fixtures.
 
-[Phase 12.5 calibration](docs/phase-12-5.md) raised High or Critical
-detections from 10 to 25 of 25 positives on the [Phase 12 corpus](docs/phase-12.md).
-Benign Medium alerts fell from 25 to zero there. Ten decisions still lack
-three independent evidence families. All five ambiguous bulk document edits
-in the additional set reached High. Review confidence and supporting events
-before acting. Continuous endpoint false-alert rates remain unmeasured.
+[Policy 12.5.1](docs/phase-12-5-1.md) requires three independent evidence
+families for High. On the two synthetic regression sets, 25 of 45 positive
+traces reached High or Critical. The other 20 opened Medium review cases.
+Six of 70 benign examples and five ambiguous bulk edits also reached Medium.
+None reached High. Real-world false-alert rates are still unknown.
+
+Run `kuyebiko observe "C:\YourTestFolder" --seconds 86400` for a supervised
+recursive measurement. It reports counts and UTC alert times. Choose a
+known benign workload and keep the output outside the observed directory.
+See the [measurement protocol](docs/phase-12-5-1.md#live-measurement).
 
 ## Current scope
 

@@ -49,8 +49,11 @@ def replay(
 def test_impact_is_auditable_and_does_not_raise_confidence(loss):
     engine, t = replay(loss)
     risk = engine.evaluate_root("r", t).risk
-    assert risk.severity == "high" and risk.confidence in {"low", "moderate"}
+    assert risk.severity == "medium" and risk.confidence in {"low", "moderate"}
     assert len(risk.independent_families) < 3
+    high = next(g for g in risk.gates if g.severity == "high")
+    assert high.families == 3 and "independent families" in high.failed
+    assert "independent families" in risk.summary()
     assert "46 paths" in risk.calibration and risk.calibration in risk.markdown(
         "review"
     )
