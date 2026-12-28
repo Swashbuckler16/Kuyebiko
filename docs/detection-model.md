@@ -1,5 +1,8 @@
 # Kuyebiko — Behavioural Detection Model
 
+See [Phase 7](phase-7.md) for the implemented weights, eligibility,
+confidence and severity rules. They supersede earlier scoring proposals here.
+
 ## 1. Detection Philosophy
 
 Traditional antivirus and endpoint detection mechanisms often rely heavily on static file signatures, known hash registries, or static extension blacklists. While necessary as a first line of defence, signature-based approaches exhibit critical weaknesses against modern ransomware:

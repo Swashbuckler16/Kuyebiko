@@ -52,6 +52,8 @@ class SecurityIncident(BaseModel):
     severity: IncidentSeverity
     confidence: IncidentConfidence
 
+    model_version: str | None = None
+    evaluation_id: str | None = None
     risk_score: int = Field(ge=0, le=100)
 
     status: IncidentStatus = IncidentStatus.OPEN

@@ -57,6 +57,8 @@ def main():
             include={
                 "root_id",
                 "outcome",
+                "risk",
+                "evaluation_id",
                 "is_telemetry_degraded",
                 "degradation_reasons",
                 "telemetry_coverage",

@@ -24,6 +24,12 @@ The benchmark generates synthetic notifications in memory.
 
 ## Current scope
 
+[Phase 7 risk scoring and validation](docs/phase-7.md) adds a versioned
+`risk` object to each evaluation. Use its gated severity for triage. For
+example, a synthetic bulk import scored 60 but stayed Low because the
+signals shared the same evidence. Confidence is a heuristic. The small
+synthetic validation set still shows missed detections.
+
 Phase 6 adds optional, read-only Windows event subscriptions. The default
 monitor uses filesystem metadata alone and registers 11 evaluators. Enable
 only the sources you want on the `monitor` command.

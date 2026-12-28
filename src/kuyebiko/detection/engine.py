@@ -25,6 +25,7 @@ from kuyebiko.detection.models import (
 )
 from kuyebiko.detection.multi_horizon import MultiHorizonSlidingWindow
 from kuyebiko.detection.registry import SignalRegistry
+from kuyebiko.detection.risk import score_window
 from kuyebiko.detection.signals.burst_write import BurstWriteSignalEvaluator
 from kuyebiko.detection.signals.data_destruction import DataDestructionSignalEvaluator
 from kuyebiko.detection.signals.delete_ratio import DeleteRatioSignalEvaluator
@@ -312,14 +313,15 @@ class DetectionEngine(EventConsumer):
         now_utc = datetime.now(UTC)
 
         if context is None:
+            risk = score_window(None, [], self._registry, 0)
             res = DetectionResult(
+                risk=risk,
                 evaluation_id=str(uuid4()),
                 root_id=root_id,
-                outcome=DetectionOutcome.INSUFFICIENT_TELEMETRY
-                if is_degraded or uncounted_loss
-                else DetectionOutcome.NO_DETECTION,
+                outcome=DetectionOutcome.INSUFFICIENT_TELEMETRY,
                 telemetry_coverage=0.0,
-                explanation="No observation window available.",
+                explanation=risk.summary(),
+                evidence_completeness=0,
                 evaluated_at_utc=now_utc,
                 window_start_utc=now_utc,
                 window_end_utc=now_utc,
@@ -358,13 +360,18 @@ class DetectionEngine(EventConsumer):
             telemetry_coverage,
             evidence_completeness,
             dedup_evidence,
-            explanation,
+            _legacy_explanation,
         ) = self._correlation_engine.evaluate_correlation(
             context=context,
             signal_results=signal_results,
             evaluation_errors=errors,
         )
 
+        risk = score_window(
+            context, signal_results, self._registry, telemetry_coverage, errors
+        )
+        if risk.score is None and not errors:
+            outcome = DetectionOutcome.INSUFFICIENT_TELEMETRY
         triggered_signals: list[str] = [
             sr.signal_id for sr in signal_results if sr.triggered
         ]
@@ -381,6 +388,7 @@ class DetectionEngine(EventConsumer):
         if self.attribution is not None:
             auxiliary = self.attribution.describe(context)
         det_result = DetectionResult(
+            risk=risk,
             evaluation_id=str(uuid4()),
             root_id=root_id,
             outcome=outcome,
@@ -400,7 +408,7 @@ class DetectionEngine(EventConsumer):
             telemetry_coverage=telemetry_coverage,
             evidence_completeness=evidence_completeness,
             contributing_event_ids=dedup_evidence.unique_event_ids,
-            explanation=explanation.summary,
+            explanation=risk.summary(),
             metadata={
                 **auxiliary,
                 "mode": "replay" if self.replay else "live",
@@ -411,7 +419,7 @@ class DetectionEngine(EventConsumer):
                 "unique_directories": len(context.stats.unique_directories),
                 "unique_extensions": len(context.stats.unique_extensions),
                 "unique_relative_paths": len(context.stats.unique_relative_paths),
-                "explanation_markdown": explanation.to_markdown(),
+                "explanation_markdown": risk.markdown(outcome.value),
                 "shared_evidence_count": len(dedup_evidence.shared_event_ids),
                 "unique_evidence_count": dedup_evidence.total_unique_events,
             },

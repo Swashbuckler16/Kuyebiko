@@ -11,6 +11,9 @@ from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from kuyebiko.detection.risk import RiskDecision
+from kuyebiko.models.incidents import SecurityIncident
+
 
 class SignalFamily(StrEnum):
     """Categorisation of behaviour signals for independent evidence accounting."""
@@ -101,6 +104,7 @@ class DetectionResult(BaseModel):
     evaluation_id: str = Field(default_factory=lambda: str(uuid4()))
     root_id: str = Field(min_length=1)
     outcome: DetectionOutcome
+    risk: RiskDecision | None = None
     evaluated_at_utc: datetime = Field(default_factory=lambda: datetime.now(UTC))
     window_start_utc: datetime
     window_end_utc: datetime
@@ -126,3 +130,37 @@ class DetectionResult(BaseModel):
         if value.tzinfo is None or value.utcoffset() is None:
             raise ValueError("Timestamps must be timezone-aware")
         return value.astimezone(UTC)
+
+    def incident_candidate(self) -> SecurityIncident | None:
+        """Project a supported decision without opening or persisting an incident."""
+        risk = self.risk
+        if (
+            risk is None
+            or risk.score is None
+            or risk.severity is None
+            or not risk.witnesses
+        ):
+            return None
+        contributing = {row.signal_id for row in risk.contributions if row.points}
+        return SecurityIncident(
+            root_id=self.root_id,
+            title="Filesystem behaviour under review",
+            description=risk.summary()[:2000],
+            severity=risk.severity,
+            confidence=risk.confidence,
+            risk_score=risk.score,
+            model_version=risk.model_version,
+            evaluation_id=self.evaluation_id,
+            first_seen=self.window_start_utc,
+            last_seen=self.window_end_utc,
+            signal_families=list(risk.independent_families),
+            evidence_event_ids=sorted(
+                {
+                    eid
+                    for signal in self.signal_results
+                    if signal.signal_id in contributing
+                    for eid in signal.evidence_event_ids
+                    if eid.strip()
+                }
+            ),
+        )
