@@ -33,6 +33,7 @@ from kuyebiko.desktop.service import (
     Request,
     root_id,
 )
+from kuyebiko.desktop.simulation import ReplayPanel
 from kuyebiko.desktop.widgets import (
     STYLE,
     Activity,
@@ -55,6 +56,7 @@ PAGES = [
     "Folders",
     "Agent health",
     "Settings",
+    "Simulator",
     "Incident review",
 ]
 
@@ -184,6 +186,7 @@ class Dashboard(QMainWindow):
             self.folders,
             self.health,
             self.settings,
+            self.simulator,
             self.review,
         ]:
             widget = QWidget()
@@ -194,7 +197,7 @@ class Dashboard(QMainWindow):
             setup(box)
         self.back = QShortcut(QKeySequence("Alt+Left"), self)
         self.back.activated.connect(
-            lambda: self.go(1) if self.page == 5 else self.go(0)
+            lambda: self.go(1) if self.page == 6 else self.go(0)
         )
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
@@ -242,7 +245,7 @@ class Dashboard(QMainWindow):
 
     def keyPressEvent(self, event):
         index = event.key() - Qt.Key.Key_1
-        if event.modifiers() == Qt.KeyboardModifier.ControlModifier and 0 <= index < 5:
+        if event.modifiers() == Qt.KeyboardModifier.ControlModifier and 0 <= index < 6:
             self.go(index)
             self.nav.button(index).setFocus()
             event.accept()
@@ -252,14 +255,17 @@ class Dashboard(QMainWindow):
     def closeEvent(self, event):
         for timer in (self.timer, self.periodic, self.pulse):
             timer.stop()
+        self.replay.shutdown()
         self.pool.shutdown(wait=False, cancel_futures=True)
         super().closeEvent(event)
 
     def go(self, n):
         self.page = n
-        self.nav.button(1 if n == 5 else n).setChecked(True)
+        self.nav.button(1 if n == 6 else n).setChecked(True)
         self.stack.setCurrentIndex(n)
         self.title.setText(PAGES[n])
+        self.notice.setVisible(n != 5)
+        self.refresh_button.setVisible(n != 5)
         self.refresh()
 
     def beat(self):
@@ -275,13 +281,19 @@ class Dashboard(QMainWindow):
         self.ask("overview", self.show_overview)
 
     def refresh(self):
+        if self.page == 5:
+            return
         self.beat()
         if self.page == 1:
             self.search()
-        elif self.page == 5:
+        elif self.page == 6:
             self.detail()
         else:
             self.update_overview()
+
+    def simulator(self, box):
+        self.replay = ReplayPanel()
+        box.addWidget(self.replay)
 
     def overview(self, box):
         cards = row(box)
@@ -756,7 +768,7 @@ class Dashboard(QMainWindow):
         self.key = key
         self.detail_offset = 0
         self.note.clear()
-        self.go(5)
+        self.go(6)
 
     def shift(self, step):
         self.detail_offset += step * 50

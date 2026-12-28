@@ -10,6 +10,7 @@ from pathlib import Path
 
 from kuyebiko.application.agent import control, host
 from kuyebiko.application.runtime import Runtime
+from kuyebiko.application.simulator import SCENARIOS, Simulation, simulate
 from kuyebiko.collectors.models import MonitoredRoot
 from kuyebiko.collectors.observations import Feed
 from kuyebiko.core.config import get_settings
@@ -25,6 +26,10 @@ from kuyebiko.storage.writer import IncidentWriter
 def main():
     parser = argparse.ArgumentParser(prog="kuyebiko")
     commands = parser.add_subparsers(dest="command", required=True)
+
+    replay = commands.add_parser("simulate", help="Replay synthetic metadata in memory")
+    replay.add_argument("scenario", choices=list(SCENARIOS))
+    replay.add_argument("--seed", type=int, default=17)
     commands.add_parser("desktop", help="Open the local investigation dashboard")
     monitor = commands.add_parser(
         "monitor", help="Observe selected folders until Ctrl+C"
@@ -85,6 +90,18 @@ def main():
     incidents.add_argument("--limit", type=int, default=100)
     incidents.add_argument("--offset", type=int, default=0)
     args = parser.parse_args()
+    if args.command == "simulate":
+        if not 0 <= args.seed <= 2147483647:
+            parser.error("Seed must be between 0 and 2147483647")
+        report = simulate(
+            Simulation(scenario=args.scenario, seed=args.seed), paced=True
+        )
+        print(json.dumps(report, indent=2))
+        if report["status"] == "cancelled":
+            raise SystemExit(130)
+        if not report["matches_expected"]:
+            raise SystemExit(1)
+        return
     if args.command == "desktop":
         try:
             from kuyebiko.desktop.window import launch

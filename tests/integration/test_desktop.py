@@ -301,3 +301,39 @@ def test_desktop_entry_point(app, service, monkeypatch):
     monkeypatch.setattr(window.QApplication, "exec", lambda self: 0)
     monkeypatch.setattr(sys, "argv", ["kuyebiko", "desktop"])
     assert main.main() == 0
+
+
+def test_simulator_stays_separate(window, service, app, monkeypatch):
+    from kuyebiko.desktop import simulation
+
+    w = window(service)
+    w.go(5)
+    panel = w.replay
+
+    def wait_for_report():
+        deadline = time.monotonic() + 8
+        while panel.job is not None and time.monotonic() < deadline:
+            app.processEvents()
+            time.sleep(0.01)
+        assert panel.start.isEnabled()
+
+    panel.start.click()
+    assert not panel.start.isEnabled()
+    panel.cancel.click()
+    wait_for_report()
+    assert "cancelled" in panel.heading.text()
+    panel.start.click()
+    wait_for_report()
+    assert "Simulated High" in panel.heading.text()
+    assert "64/100" in panel.output.toPlainText()
+    assert not service.path.exists() and not w.recent.records
+
+    def failed(*args, **kwargs):
+        raise OSError("private detail")
+
+    monkeypatch.setattr(simulation, "simulate", failed)
+    panel.start.click()
+    wait_for_report()
+    assert "failed" in panel.heading.text()
+    assert "private detail" not in panel.output.toPlainText()
+    assert not service.path.exists()

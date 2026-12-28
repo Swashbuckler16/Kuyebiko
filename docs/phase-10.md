@@ -67,7 +67,7 @@ are self-reported. Closing a case does not suppress future detections.
 
 ## Accessibility and verification
 
-Tab and Shift+Tab move focus. Ctrl+1 through Ctrl+5 select sections, F5
+Tab and Shift+Tab move focus. Ctrl+1 through Ctrl+6 select sections including the [simulator](phase-11.md), F5
 refreshes and Alt+Left returns from a review. Labels accompany chart values
 and severity colors. The minimum window size is 1080 × 710 logical pixels.
 

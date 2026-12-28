@@ -26,6 +26,14 @@ Press Ctrl+C to drain the queue and stop. The console prints JSON health
 changes and evaluations. Output may include local filenames in explanations.
 The benchmark generates synthetic notifications in memory.
 
+## Try the simulator
+
+Run `.venv\Scripts\kuyebiko.exe simulate mixed --seed 17` or choose
+**Simulator** in the desktop sidebar. It replays synthetic metadata in
+memory without touching monitored files or adding incidents. Compare
+`sustained` and `gap` to see how a monitoring gap changes severity.
+See [the five scenarios and expected results](docs/phase-11.md).
+
 ## Desktop dashboard
 
 Install the optional Windows client and open it from the repository root.
@@ -118,7 +126,7 @@ for planned release objectives.
 | 8 | Incident management and persistence |
 | 9 | Independent user-mode agent, heartbeat and integrity checks |
 | 10 | Desktop investigation interface |
-| 11 | Isolated simulator |
+| 11 | In-memory metadata simulator and desktop replay |
 | 12 | Held-out benchmarks |
 | 13 | Integration, reliability and security verification |
 | 14 | Packaging and release |
