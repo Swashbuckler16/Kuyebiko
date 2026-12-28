@@ -74,6 +74,7 @@ htmlcov/
 *.db-shm
 *.db-wal
 *.agent.lock
+*.desktop.json
 *.db-journal
 data/
 data/local/

@@ -289,6 +289,92 @@ class IncidentStore:
             )
             return [summary(dict(row)) for row in rows.mappings()]
 
+    async def search(
+        self, filters: dict, offset: int = 0, limit: int = 30
+    ) -> tuple[list[dict], list[str]]:
+        """Filter the latest evaluation of each case before paging."""
+        args = page(limit, offset)
+        args.update(
+            {
+                key: filters.get(key)
+                for key in (
+                    "severity",
+                    "confidence",
+                    "status",
+                    "root",
+                    "since",
+                    "coverage",
+                )
+            }
+        )
+        order = {
+            "Newest": "last_seen DESC",
+            "Oldest": "last_seen ASC",
+            "Highest risk": "score DESC,last_seen DESC",
+        }[filters.get("sort", "Newest")]
+        query = (
+            """WITH latest AS (
+            SELECT i.*,e.outcome,
+                json_extract(e.decision,'$.score') AS score,
+                json_extract(e.decision,'$.confidence') AS confidence,
+                json_extract(e.decision,'$.severity') AS severity,
+                json_extract(e.decision,'$.telemetry_coverage') AS coverage
+            FROM incidents i JOIN evaluations e ON e.id=(
+                SELECT id FROM evaluations WHERE incident=i.id
+                ORDER BY recorded DESC,id DESC LIMIT 1))
+            SELECT *,count(*) OVER() AS matches FROM latest
+            WHERE (:severity IS NULL OR severity=:severity)
+            AND (:confidence IS NULL OR confidence=:confidence)
+            AND (:status IS NULL OR status=:status)
+            AND (:root IS NULL OR root=:root)
+            AND (:since IS NULL OR last_seen>=:since)
+            AND (:coverage IS NULL OR coverage>=:coverage)
+            ORDER BY """
+            + order
+            + ",id LIMIT :limit OFFSET :offset"
+        )
+        async with self.transaction() as c:
+            result = await c.execute(text(query), args)
+            rows = [dict(row) for row in result.mappings()]
+            roots = (
+                (
+                    await c.exec_driver_sql(
+                        "SELECT root FROM roots ORDER BY root LIMIT 500"
+                    )
+                )
+                .scalars()
+                .all()
+            )
+            return rows, list(roots)
+
+    async def overview(self) -> dict:
+        async with self.transaction() as c:
+            counts = (
+                (
+                    await c.exec_driver_sql("""SELECT count(*) AS total,
+                count(CASE WHEN status NOT IN ('resolved','false_positive')
+                THEN 1 END) AS active FROM incidents""")
+                )
+                .mappings()
+                .one()
+            )
+            recent = await c.exec_driver_sql("""SELECT i.id,i.root,i.status,i.last_seen,
+                json_extract(e.decision,'$.severity') AS severity,
+                json_extract(e.decision,'$.score') AS score,
+                json_extract(e.decision,'$.confidence') AS confidence,
+                json_extract(e.decision,'$.telemetry_coverage') AS coverage,e.outcome
+                FROM incidents i JOIN evaluations e ON e.id=(
+                SELECT id FROM evaluations WHERE incident=i.id
+                ORDER BY recorded DESC,id DESC LIMIT 1)
+                ORDER BY last_seen DESC,i.id LIMIT 6""")
+            gaps = await c.exec_driver_sql("""SELECT recorded,gaps,root,
+                count(*) OVER() AS total FROM evaluations WHERE incident IS NULL
+                ORDER BY recorded DESC LIMIT 10""")
+            return dict(counts) | dict(
+                recent=[dict(r) for r in recent.mappings()],
+                gaps=[dict(r) for r in gaps.mappings()],
+            )
+
     async def gaps(self, limit: int = 100, offset: int = 0) -> list[dict]:
         async with self.transaction() as c:
             rows = await c.execute(

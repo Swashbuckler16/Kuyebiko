@@ -26,6 +26,21 @@ Press Ctrl+C to drain the queue and stop. The console prints JSON health
 changes and evaluations. Output may include local filenames in explanations.
 The benchmark generates synthetic notifications in memory.
 
+## Desktop dashboard
+
+Install the optional Windows client and open it from the repository root.
+
+```powershell
+.venv\Scripts\python.exe -m pip install -e ".[desktop]"
+$env:KUYEBIKO_DATABASE_PATH = "$env:LOCALAPPDATA\Kuyebiko\history.db"
+.venv\Scripts\kuyebiko.exe desktop
+```
+
+Use **Folders** to select a directory, check access and confirm monitoring.
+Closing the client leaves the agent running. Use **Stop agent** to end the
+session. See [desktop setup and investigation](docs/phase-10.md) for
+privacy, configuration, filters and keyboard controls.
+
 ## Current scope
 
 [Phase 9 agent operation and integrity](docs/phase-9.md) adds an independent

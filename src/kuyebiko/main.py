@@ -25,6 +25,7 @@ from kuyebiko.storage.writer import IncidentWriter
 def main():
     parser = argparse.ArgumentParser(prog="kuyebiko")
     commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("desktop", help="Open the local investigation dashboard")
     monitor = commands.add_parser(
         "monitor", help="Observe selected folders until Ctrl+C"
     )
@@ -84,6 +85,14 @@ def main():
     incidents.add_argument("--limit", type=int, default=100)
     incidents.add_argument("--offset", type=int, default=0)
     args = parser.parse_args()
+    if args.command == "desktop":
+        try:
+            from kuyebiko.desktop.window import launch
+        except ModuleNotFoundError as exc:
+            if exc.name != "PySide6":
+                raise
+            parser.error('Install desktop support with pip install -e ".[desktop]"')
+        return launch()
     if args.command == "agent":
         path = get_settings().database_path.expanduser().resolve()
         output = control(path, args.action)
@@ -227,6 +236,8 @@ def monitor_roots(args, feeds, paths, sink, agent=None):
         )
         for i, p in enumerate(paths, 1)
     ]
+    if agent:
+        agent.root_ids = [root.root_id for root in roots]
     runtime.start(roots)
     previous = None
     previous_sources = None

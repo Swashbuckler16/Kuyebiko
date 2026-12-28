@@ -37,6 +37,7 @@ dependencies = [
 kuyebiko = "kuyebiko.main:main"
 
 [project.optional-dependencies]
+desktop = ["PySide6-Essentials>=6.10,<7"]
 dev = [
     "pytest>=8.0",
     "pytest-cov>=6.0",

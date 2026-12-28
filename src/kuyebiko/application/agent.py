@@ -85,6 +85,7 @@ class Agent:
         self.last_progress = None
         self.last_observation = None
         self.processed = 0
+        self.root_ids = []
         self.next_check = 0
         self.next_verify = 0
         self.source_gaps = {}
@@ -154,6 +155,7 @@ class Agent:
                 reasons.append(key)
         self.details = dict(
             processed=self.processed,
+            roots=self.root_ids,
             last_observation=self.last_observation,
             sources=sources,
             storage_failures=sink.failures,
