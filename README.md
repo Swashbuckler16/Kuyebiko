@@ -49,6 +49,15 @@ Closing the client leaves the agent running. Use **Stop agent** to end the
 session. See [desktop setup and investigation](docs/phase-10.md) for
 privacy, configuration, filters and keyboard controls.
 
+## Benchmarking and validation
+
+Run `kuyebiko validate` for the 75-case synthetic corpus. Add
+`--performance` to measure pipeline throughput, queue recovery and incident
+commit latency using disposable local fixtures. The [Phase 12 report](docs/phase-12.md)
+records 40% recall at High or Critical. At Medium or higher, 25 of 35
+benign examples also triggered. Continuous endpoint false-alert rates
+remain unmeasured.
+
 ## Current scope
 
 [Phase 9 agent operation and integrity](docs/phase-9.md) adds an independent

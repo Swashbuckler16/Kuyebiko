@@ -51,6 +51,14 @@ def main():
         action="store_true",
         help="Observe new System and Security log-clear events",
     )
+    validation = commands.add_parser(
+        "validate", help="Score the Phase 12 synthetic holdout"
+    )
+    validation.add_argument(
+        "--performance",
+        action="store_true",
+        help="Include timings, disposable SQLite and temporary documents",
+    )
     bench = commands.add_parser("benchmark", help="Replay synthetic metadata only")
     bench.add_argument("--events", type=int, default=10000)
     bench.add_argument("--roots", type=int, default=1)
@@ -138,6 +146,11 @@ def main():
             print(json.dumps(asyncio.run(investigate(args)), indent=2))
         except (ValueError, KeyError) as exc:
             parser.error(str(exc))
+        return
+    if args.command == "validate":
+        from kuyebiko.application.validation import validate
+
+        print(json.dumps(validate(args.performance), indent=2, allow_nan=False))
         return
     if args.command == "benchmark":
         from kuyebiko.application.benchmark import benchmark

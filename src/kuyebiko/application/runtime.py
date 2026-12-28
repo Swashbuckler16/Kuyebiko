@@ -98,6 +98,8 @@ class Runtime:
                     )
         if degraded or self._degraded:
             for root in self._roots:
+                if degraded:
+                    self.engine.correlator.record_gap(root, now)
                 self.engine.set_root_telemetry_status(
                     root,
                     degraded,

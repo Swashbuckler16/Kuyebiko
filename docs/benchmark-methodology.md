@@ -1,5 +1,8 @@
 # Kuyebiko — Detection Benchmark and Validation Methodology
 
+See the [Phase 12 measured results and protocol](phase-12.md) for the
+implemented benchmark. The objectives below describe proposed targets.
+
 ## 1. Purpose & Core Evaluation Philosophy
 
 In cybersecurity and endpoint behavioural detection, subjective demonstrations and curated product videos often present a misleading illusion of efficacy. A detector tuned specifically to alert on a single rapid rename script will look flawless in a recorded demo, yet flood users with intolerable false alarms during a standard software build or photo import.

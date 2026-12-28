@@ -1,0 +1,3550 @@
+{
+  "schema": 1,
+  "corpus": "12.1",
+  "seeds": [
+    12107,
+    12211,
+    12323,
+    12437,
+    12547
+  ],
+  "model": "7.0.0",
+  "weights": {
+    "FS_BURST_WRITE": 20,
+    "FS_RENAME_RATIO": 10,
+    "FS_DELETE_RATIO": 5,
+    "FS_DIRECTORY_TRAVERSAL": 15,
+    "FS_EXTENSION_CONVERGENCE": 10,
+    "FS_IN_PLACE_TRANSFORMATION": 10,
+    "FS_LOW_AND_SLOW_ACTIVITY": 15,
+    "FS_DATA_DESTRUCTION": 5,
+    "FS_RECOVERY_INHIBITION": 5,
+    "FS_INDICATOR_REMOVAL": 3,
+    "FS_FILESYSTEM_DISCOVERY": 2
+  },
+  "thresholds": {
+    "FS_BURST_WRITE": 15.0,
+    "FS_RENAME_RATIO": 0.6,
+    "FS_DELETE_RATIO": 0.6,
+    "FS_DIRECTORY_TRAVERSAL": 5.0,
+    "FS_EXTENSION_CONVERGENCE": 3.0,
+    "FS_RECOVERY_INHIBITION": 1.0,
+    "FS_DATA_DESTRUCTION": 0.5,
+    "FS_FILESYSTEM_DISCOVERY": 10.0,
+    "FS_INDICATOR_REMOVAL": 1.0,
+    "FS_IN_PLACE_TRANSFORMATION": 0.6,
+    "FS_LOW_AND_SLOW_ACTIVITY": 0.5
+  },
+  "bands": [
+    [
+      "informational",
+      0,
+      0,
+      0
+    ],
+    [
+      "low",
+      20,
+      0,
+      0
+    ],
+    [
+      "medium",
+      40,
+      2,
+      0.5
+    ],
+    [
+      "high",
+      60,
+      3,
+      0.75
+    ],
+    [
+      "critical",
+      80,
+      4,
+      0.9
+    ]
+  ],
+  "source": "synthetic",
+  "horizon_capacity": 10000,
+  "batch": 256,
+  "queue_capacity": 10000,
+  "root_limit": 100,
+  "horizons": {
+    "short": 10.0,
+    "medium": 60.0,
+    "long": 300.0
+  },
+  "package_sha256": "ab57a27fe3700a188a9b792e919b297e7f1519cc7681b8fca84f874e019345f3",
+  "environment": {
+    "python": "3.14.4",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "processor": "AMD64 Family 25 Model 124 Stepping 0, AuthenticAMD",
+    "logical_cpus": 12,
+    "dependencies": {
+      "sqlalchemy": "2.1.8",
+      "aiosqlite": "0.22.1",
+      "pydantic": "2.14.2"
+    }
+  },
+  "results": [
+    {
+      "family": "compile",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "compile-12107",
+      "seed": 12107,
+      "trace_sha256": "285de250c2e21aa1552ce69346b4cd137fd9339a274f55ff2429594413e1f899",
+      "raw": 108,
+      "accepted": 108,
+      "expected_events": 108,
+      "delivered": 108,
+      "complete": true,
+      "scorable": true,
+      "outcome": "suspicious_activity",
+      "severity": "medium",
+      "score": 45,
+      "confidence": "moderate",
+      "families": [
+        "directory_traversal",
+        "filesystem_activity"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_DIRECTORY_TRAVERSAL"
+      ]
+    },
+    {
+      "family": "compile",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "compile-12211",
+      "seed": 12211,
+      "trace_sha256": "484c6daf71aa79a8970f9b53aaf086d009b2b662d271a5e9a96340a5979243f9",
+      "raw": 126,
+      "accepted": 126,
+      "expected_events": 126,
+      "delivered": 126,
+      "complete": true,
+      "scorable": true,
+      "outcome": "suspicious_activity",
+      "severity": "medium",
+      "score": 45,
+      "confidence": "moderate",
+      "families": [
+        "directory_traversal",
+        "filesystem_activity"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_DIRECTORY_TRAVERSAL"
+      ]
+    },
+    {
+      "family": "compile",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "compile-12323",
+      "seed": 12323,
+      "trace_sha256": "34ad48ef981b097f8994992aced46b5486455e4f7adf2ba67f5aa731e9176e97",
+      "raw": 84,
+      "accepted": 84,
+      "expected_events": 84,
+      "delivered": 84,
+      "complete": true,
+      "scorable": true,
+      "outcome": "suspicious_activity",
+      "severity": "medium",
+      "score": 45,
+      "confidence": "moderate",
+      "families": [
+        "directory_traversal",
+        "filesystem_activity"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_DIRECTORY_TRAVERSAL"
+      ]
+    },
+    {
+      "family": "compile",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "compile-12437",
+      "seed": 12437,
+      "trace_sha256": "659464e67089a79040ef01d998d44b3c9c5e58001bda9f5f0c01cb44fbf1c38b",
+      "raw": 80,
+      "accepted": 80,
+      "expected_events": 80,
+      "delivered": 80,
+      "complete": true,
+      "scorable": true,
+      "outcome": "suspicious_activity",
+      "severity": "medium",
+      "score": 45,
+      "confidence": "moderate",
+      "families": [
+        "directory_traversal",
+        "filesystem_activity"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_DIRECTORY_TRAVERSAL"
+      ]
+    },
+    {
+      "family": "compile",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "compile-12547",
+      "seed": 12547,
+      "trace_sha256": "6becba71b10bcf51abd5a0ea91ea52dec5343dc1c35e1350a556faa38bdc8245",
+      "raw": 98,
+      "accepted": 98,
+      "expected_events": 98,
+      "delivered": 98,
+      "complete": true,
+      "scorable": true,
+      "outcome": "suspicious_activity",
+      "severity": "medium",
+      "score": 45,
+      "confidence": "moderate",
+      "families": [
+        "directory_traversal",
+        "filesystem_activity"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_DIRECTORY_TRAVERSAL"
+      ]
+    },
+    {
+      "family": "backup",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "backup-12107",
+      "seed": 12107,
+      "trace_sha256": "a8248900b5526eb020e7d5b56c24cdb70c3abde853f4324faccd6cd1bf22ecc5",
+      "raw": 126,
+      "accepted": 126,
+      "expected_events": 126,
+      "delivered": 126,
+      "complete": true,
+      "scorable": true,
+      "outcome": "suspicious_activity",
+      "severity": "medium",
+      "score": 51,
+      "confidence": "moderate",
+      "families": [
+        "directory_traversal",
+        "filesystem_activity"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_DIRECTORY_TRAVERSAL"
+      ]
+    },
+    {
+      "family": "backup",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "backup-12211",
+      "seed": 12211,
+      "trace_sha256": "2afcaad190b4c56a05129f3ed9301d0e0e6f8218ab158945a167808eb5fb329c",
+      "raw": 90,
+      "accepted": 90,
+      "expected_events": 90,
+      "delivered": 90,
+      "complete": true,
+      "scorable": true,
+      "outcome": "suspicious_activity",
+      "severity": "medium",
+      "score": 51,
+      "confidence": "moderate",
+      "families": [
+        "directory_traversal",
+        "filesystem_activity"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_DIRECTORY_TRAVERSAL"
+      ]
+    },
+    {
+      "family": "backup",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "backup-12323",
+      "seed": 12323,
+      "trace_sha256": "0a1b19d50258efe92ec68a0ac0f20fdb569b415e8a7abf239dae0cb50347c1f5",
+      "raw": 103,
+      "accepted": 103,
+      "expected_events": 103,
+      "delivered": 103,
+      "complete": true,
+      "scorable": true,
+      "outcome": "suspicious_activity",
+      "severity": "medium",
+      "score": 51,
+      "confidence": "moderate",
+      "families": [
+        "directory_traversal",
+        "filesystem_activity"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_DIRECTORY_TRAVERSAL"
+      ]
+    },
+    {
+      "family": "backup",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "backup-12437",
+      "seed": 12437,
+      "trace_sha256": "97429257200789f9ea32e8cb47d8a3fa2b1cc5ce2fdc95c56352430684344adf",
+      "raw": 73,
+      "accepted": 73,
+      "expected_events": 73,
+      "delivered": 73,
+      "complete": true,
+      "scorable": true,
+      "outcome": "suspicious_activity",
+      "severity": "medium",
+      "score": 51,
+      "confidence": "moderate",
+      "families": [
+        "directory_traversal",
+        "filesystem_activity"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_DIRECTORY_TRAVERSAL"
+      ]
+    },
+    {
+      "family": "backup",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "backup-12547",
+      "seed": 12547,
+      "trace_sha256": "958b68f053eea04d2a9d2da56e4e411299d4f60d7318def6ad626938a3514a11",
+      "raw": 116,
+      "accepted": 116,
+      "expected_events": 116,
+      "delivered": 116,
+      "complete": true,
+      "scorable": true,
+      "outcome": "suspicious_activity",
+      "severity": "medium",
+      "score": 51,
+      "confidence": "moderate",
+      "families": [
+        "directory_traversal",
+        "filesystem_activity"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_DIRECTORY_TRAVERSAL"
+      ]
+    },
+    {
+      "family": "sync",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "sync-12107",
+      "seed": 12107,
+      "trace_sha256": "4405d8a27d531d8103303f0eba19e354f86160b8c3e29ed1049c939cc88227d0",
+      "raw": 136,
+      "accepted": 136,
+      "expected_events": 84,
+      "delivered": 84,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "medium",
+      "score": 46,
+      "confidence": "moderate",
+      "families": [
+        "filesystem_activity",
+        "directory_traversal"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_RENAME_RATIO",
+        "FS_DIRECTORY_TRAVERSAL"
+      ]
+    },
+    {
+      "family": "sync",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "sync-12211",
+      "seed": 12211,
+      "trace_sha256": "6cd79a14f05c093a8a003cd0b17ff092ba322713edca56491ca2be96ec6c88dd",
+      "raw": 194,
+      "accepted": 194,
+      "expected_events": 120,
+      "delivered": 120,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "medium",
+      "score": 46,
+      "confidence": "high",
+      "families": [
+        "filesystem_activity",
+        "directory_traversal",
+        "rename_deletion"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_RENAME_RATIO",
+        "FS_DIRECTORY_TRAVERSAL"
+      ]
+    },
+    {
+      "family": "sync",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "sync-12323",
+      "seed": 12323,
+      "trace_sha256": "fb373d83dbccc458240ce905641907e4be32ac6e53ee27baa8f671d22bb632d4",
+      "raw": 147,
+      "accepted": 147,
+      "expected_events": 91,
+      "delivered": 91,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "medium",
+      "score": 46,
+      "confidence": "high",
+      "families": [
+        "filesystem_activity",
+        "directory_traversal",
+        "rename_deletion"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_RENAME_RATIO",
+        "FS_DIRECTORY_TRAVERSAL"
+      ]
+    },
+    {
+      "family": "sync",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "sync-12437",
+      "seed": 12437,
+      "trace_sha256": "eba7e58efdfc99c5f7ca641cee85b2efd3169dd9fd53834d132f0c14dd51231f",
+      "raw": 126,
+      "accepted": 126,
+      "expected_events": 78,
+      "delivered": 78,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "medium",
+      "score": 46,
+      "confidence": "moderate",
+      "families": [
+        "filesystem_activity",
+        "rename_deletion"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_RENAME_RATIO",
+        "FS_DIRECTORY_TRAVERSAL"
+      ]
+    },
+    {
+      "family": "sync",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "sync-12547",
+      "seed": 12547,
+      "trace_sha256": "7f40db70a69d7dd78b5e21515014cd369c711b944f3b21108bddc350ef9bb51f",
+      "raw": 183,
+      "accepted": 183,
+      "expected_events": 113,
+      "delivered": 113,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "medium",
+      "score": 46,
+      "confidence": "high",
+      "families": [
+        "filesystem_activity",
+        "directory_traversal",
+        "rename_deletion"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_RENAME_RATIO",
+        "FS_DIRECTORY_TRAVERSAL"
+      ]
+    },
+    {
+      "family": "documents",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "documents-12107",
+      "seed": 12107,
+      "trace_sha256": "937c8ad861f30874af1a47fe98c91b9f68efcd40ed9d9c4536aa58b714d11a70",
+      "raw": 10,
+      "accepted": 10,
+      "expected_events": 10,
+      "delivered": 10,
+      "complete": true,
+      "scorable": true,
+      "outcome": "no_detection",
+      "severity": "informational",
+      "score": 0,
+      "confidence": "insufficient",
+      "families": [],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 0.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": []
+    },
+    {
+      "family": "documents",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "documents-12211",
+      "seed": 12211,
+      "trace_sha256": "804d5d1d245d850712db77e969cd003c6d509111d5e03f7f81bda5646666a102",
+      "raw": 7,
+      "accepted": 7,
+      "expected_events": 7,
+      "delivered": 7,
+      "complete": true,
+      "scorable": true,
+      "outcome": "no_detection",
+      "severity": "informational",
+      "score": 0,
+      "confidence": "insufficient",
+      "families": [],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 0.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": []
+    },
+    {
+      "family": "documents",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "documents-12323",
+      "seed": 12323,
+      "trace_sha256": "c7be09b66e8792ffac807b05539493b94eda24713adf9e5a4ca754eec08b8553",
+      "raw": 11,
+      "accepted": 11,
+      "expected_events": 11,
+      "delivered": 11,
+      "complete": true,
+      "scorable": true,
+      "outcome": "no_detection",
+      "severity": "informational",
+      "score": 0,
+      "confidence": "insufficient",
+      "families": [],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 0.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": []
+    },
+    {
+      "family": "documents",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "documents-12437",
+      "seed": 12437,
+      "trace_sha256": "455b1bebd4ab77da585e1b87fa4deaa246967f235a7e4329b08016af47eb8985",
+      "raw": 10,
+      "accepted": 10,
+      "expected_events": 10,
+      "delivered": 10,
+      "complete": true,
+      "scorable": true,
+      "outcome": "no_detection",
+      "severity": "informational",
+      "score": 0,
+      "confidence": "insufficient",
+      "families": [],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 0.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": []
+    },
+    {
+      "family": "documents",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "documents-12547",
+      "seed": 12547,
+      "trace_sha256": "4c6eddc87f308fb827ac1dcb68166106528ce058a377ae803f4b2a81a341b139",
+      "raw": 7,
+      "accepted": 7,
+      "expected_events": 7,
+      "delivered": 7,
+      "complete": true,
+      "scorable": true,
+      "outcome": "no_detection",
+      "severity": "informational",
+      "score": 0,
+      "confidence": "insufficient",
+      "families": [],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 0.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": []
+    },
+    {
+      "family": "install",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "install-12107",
+      "seed": 12107,
+      "trace_sha256": "ebe1c21cdd550d24ff6a7037ef6a61714ea64a20d60c828ae6b1c2f8a6cee685",
+      "raw": 101,
+      "accepted": 101,
+      "expected_events": 101,
+      "delivered": 101,
+      "complete": true,
+      "scorable": true,
+      "outcome": "suspicious_activity",
+      "severity": "medium",
+      "score": 51,
+      "confidence": "moderate",
+      "families": [
+        "directory_traversal",
+        "filesystem_activity"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_DIRECTORY_TRAVERSAL"
+      ]
+    },
+    {
+      "family": "install",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "install-12211",
+      "seed": 12211,
+      "trace_sha256": "0befa3611b9a92ac5b0c5f6798a09822fbeea1aa3c140d0a3936fc492809ea2b",
+      "raw": 122,
+      "accepted": 122,
+      "expected_events": 122,
+      "delivered": 122,
+      "complete": true,
+      "scorable": true,
+      "outcome": "suspicious_activity",
+      "severity": "medium",
+      "score": 51,
+      "confidence": "moderate",
+      "families": [
+        "directory_traversal",
+        "filesystem_activity"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_DIRECTORY_TRAVERSAL"
+      ]
+    },
+    {
+      "family": "install",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "install-12323",
+      "seed": 12323,
+      "trace_sha256": "2189848e992692a0c01ed02ac2f5c0a8b5180d55440e89bb749ce5e563ab4136",
+      "raw": 126,
+      "accepted": 126,
+      "expected_events": 126,
+      "delivered": 126,
+      "complete": true,
+      "scorable": true,
+      "outcome": "suspicious_activity",
+      "severity": "medium",
+      "score": 51,
+      "confidence": "moderate",
+      "families": [
+        "directory_traversal",
+        "filesystem_activity"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_DIRECTORY_TRAVERSAL"
+      ]
+    },
+    {
+      "family": "install",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "install-12437",
+      "seed": 12437,
+      "trace_sha256": "05cc3ca766dbc860bc7314c7aca7fb063782c4629b44c47c195be74003f21892",
+      "raw": 105,
+      "accepted": 105,
+      "expected_events": 105,
+      "delivered": 105,
+      "complete": true,
+      "scorable": true,
+      "outcome": "suspicious_activity",
+      "severity": "medium",
+      "score": 51,
+      "confidence": "moderate",
+      "families": [
+        "directory_traversal",
+        "filesystem_activity"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_DIRECTORY_TRAVERSAL"
+      ]
+    },
+    {
+      "family": "install",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "install-12547",
+      "seed": 12547,
+      "trace_sha256": "0fe1ecef46a65e4bf46c7291da4e14c66da5e7c399e05f40e5c6c91965693f14",
+      "raw": 101,
+      "accepted": 101,
+      "expected_events": 101,
+      "delivered": 101,
+      "complete": true,
+      "scorable": true,
+      "outcome": "suspicious_activity",
+      "severity": "medium",
+      "score": 51,
+      "confidence": "moderate",
+      "families": [
+        "directory_traversal",
+        "filesystem_activity"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_DIRECTORY_TRAVERSAL"
+      ]
+    },
+    {
+      "family": "cleanup",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "cleanup-12107",
+      "seed": 12107,
+      "trace_sha256": "f9768e73e5fd2bd99eb11e4ae275798a8e54a68022130441f16cf0ab934db20f",
+      "raw": 66,
+      "accepted": 66,
+      "expected_events": 66,
+      "delivered": 66,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "low",
+      "score": 37,
+      "confidence": "moderate",
+      "families": [
+        "directory_traversal",
+        "data_destruction"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_DELETE_RATIO",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_DATA_DESTRUCTION"
+      ]
+    },
+    {
+      "family": "cleanup",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "cleanup-12211",
+      "seed": 12211,
+      "trace_sha256": "8a9de8c52450532780c201af07c7c7598767697f81c3a841b02e5f0d2add4565",
+      "raw": 72,
+      "accepted": 72,
+      "expected_events": 72,
+      "delivered": 72,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "low",
+      "score": 37,
+      "confidence": "moderate",
+      "families": [
+        "directory_traversal",
+        "data_destruction"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_DELETE_RATIO",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_DATA_DESTRUCTION"
+      ]
+    },
+    {
+      "family": "cleanup",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "cleanup-12323",
+      "seed": 12323,
+      "trace_sha256": "4f965dbfc4bcd21c163a77078f670faf8c4c6d3a5fbc67f51ec8d3ba65e5e6dd",
+      "raw": 66,
+      "accepted": 66,
+      "expected_events": 66,
+      "delivered": 66,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "low",
+      "score": 37,
+      "confidence": "moderate",
+      "families": [
+        "directory_traversal",
+        "data_destruction"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_DELETE_RATIO",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_DATA_DESTRUCTION"
+      ]
+    },
+    {
+      "family": "cleanup",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "cleanup-12437",
+      "seed": 12437,
+      "trace_sha256": "ae575dc3271e993b6869b2a315354e487b0f481836a8619a02295686b9cf1f7a",
+      "raw": 111,
+      "accepted": 111,
+      "expected_events": 111,
+      "delivered": 111,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "low",
+      "score": 37,
+      "confidence": "moderate",
+      "families": [
+        "directory_traversal",
+        "data_destruction"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_DELETE_RATIO",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_DATA_DESTRUCTION"
+      ]
+    },
+    {
+      "family": "cleanup",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "cleanup-12547",
+      "seed": 12547,
+      "trace_sha256": "6aa1aa6f987ac76fb69b79239549ab591f2ebe68c5e1e65c04c6c8c67e950b68",
+      "raw": 72,
+      "accepted": 72,
+      "expected_events": 72,
+      "delivered": 72,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "low",
+      "score": 37,
+      "confidence": "moderate",
+      "families": [
+        "directory_traversal",
+        "data_destruction"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_DELETE_RATIO",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_DATA_DESTRUCTION"
+      ]
+    },
+    {
+      "family": "photo_export",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "photo_export-12107",
+      "seed": 12107,
+      "trace_sha256": "94c1157f4dd6c5ccb956f2843dd4ea89313687354667365d91e99616a2077a37",
+      "raw": 72,
+      "accepted": 72,
+      "expected_events": 48,
+      "delivered": 48,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "medium",
+      "score": 58,
+      "confidence": "moderate",
+      "families": [
+        "file_transformation",
+        "filesystem_activity"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_EXTENSION_CONVERGENCE"
+      ]
+    },
+    {
+      "family": "photo_export",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "photo_export-12211",
+      "seed": 12211,
+      "trace_sha256": "5c490f5f014b06d8ea017b258dfe5e8b790bff6328a3fc365d20a082cf708515",
+      "raw": 81,
+      "accepted": 81,
+      "expected_events": 54,
+      "delivered": 54,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "medium",
+      "score": 58,
+      "confidence": "moderate",
+      "families": [
+        "file_transformation",
+        "filesystem_activity"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_EXTENSION_CONVERGENCE"
+      ]
+    },
+    {
+      "family": "photo_export",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "photo_export-12323",
+      "seed": 12323,
+      "trace_sha256": "186570a6e93ce6af30a3f66178965f31d5f6d246d768a0b7cc78b626d55fe54d",
+      "raw": 72,
+      "accepted": 72,
+      "expected_events": 48,
+      "delivered": 48,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "medium",
+      "score": 58,
+      "confidence": "moderate",
+      "families": [
+        "file_transformation",
+        "filesystem_activity"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_EXTENSION_CONVERGENCE"
+      ]
+    },
+    {
+      "family": "photo_export",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "photo_export-12437",
+      "seed": 12437,
+      "trace_sha256": "3b77445cb66fa075912ec19250fc57ee3579d6e24a621d796112b77e30674868",
+      "raw": 87,
+      "accepted": 87,
+      "expected_events": 58,
+      "delivered": 58,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "medium",
+      "score": 58,
+      "confidence": "moderate",
+      "families": [
+        "file_transformation",
+        "filesystem_activity"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_EXTENSION_CONVERGENCE"
+      ]
+    },
+    {
+      "family": "photo_export",
+      "label": "benign",
+      "expected_band": "below_high",
+      "min_families": 0,
+      "id": "photo_export-12547",
+      "seed": 12547,
+      "trace_sha256": "de0ccfc15390acc05ed242cdec36d9268340ba4491e3e6f671e4ecefce985265",
+      "raw": 90,
+      "accepted": 90,
+      "expected_events": 60,
+      "delivered": 60,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "medium",
+      "score": 58,
+      "confidence": "moderate",
+      "families": [
+        "file_transformation",
+        "filesystem_activity"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_EXTENSION_CONVERGENCE"
+      ]
+    },
+    {
+      "family": "distributed_change",
+      "label": "positive",
+      "expected_band": "high_or_above",
+      "min_families": 3,
+      "id": "distributed_change-12107",
+      "seed": 12107,
+      "trace_sha256": "074c88410b0495aae19515dfdd3d0c100cc749d5080c6d5c1f9b551527535237",
+      "raw": 136,
+      "accepted": 136,
+      "expected_events": 82,
+      "delivered": 82,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "high",
+      "score": 61,
+      "confidence": "high",
+      "families": [
+        "recovery_interference",
+        "filesystem_activity",
+        "directory_traversal"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_RENAME_RATIO",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_EXTENSION_CONVERGENCE",
+        "FS_RECOVERY_INHIBITION"
+      ]
+    },
+    {
+      "family": "distributed_change",
+      "label": "positive",
+      "expected_band": "high_or_above",
+      "min_families": 3,
+      "id": "distributed_change-12211",
+      "seed": 12211,
+      "trace_sha256": "dca8e5ae4d65b4aa8eb4354558b871548ebb78c0f3ebe5f9905af4b3d654fb83",
+      "raw": 181,
+      "accepted": 181,
+      "expected_events": 109,
+      "delivered": 109,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "high",
+      "score": 61,
+      "confidence": "high",
+      "families": [
+        "recovery_interference",
+        "filesystem_activity",
+        "directory_traversal",
+        "file_transformation"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_RENAME_RATIO",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_EXTENSION_CONVERGENCE",
+        "FS_RECOVERY_INHIBITION"
+      ]
+    },
+    {
+      "family": "distributed_change",
+      "label": "positive",
+      "expected_band": "high_or_above",
+      "min_families": 3,
+      "id": "distributed_change-12323",
+      "seed": 12323,
+      "trace_sha256": "0264d3df1eb652df156dd0a8bfd32679a542563416d375b5a192f9f2f3496ef3",
+      "raw": 156,
+      "accepted": 156,
+      "expected_events": 94,
+      "delivered": 94,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "high",
+      "score": 61,
+      "confidence": "high",
+      "families": [
+        "recovery_interference",
+        "filesystem_activity",
+        "directory_traversal",
+        "file_transformation"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_RENAME_RATIO",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_EXTENSION_CONVERGENCE",
+        "FS_RECOVERY_INHIBITION"
+      ]
+    },
+    {
+      "family": "distributed_change",
+      "label": "positive",
+      "expected_band": "high_or_above",
+      "min_families": 3,
+      "id": "distributed_change-12437",
+      "seed": 12437,
+      "trace_sha256": "99981a4a76ed3fe0db6d1e5e91573296ac89e8682e8809e062f498c90a90ea7c",
+      "raw": 131,
+      "accepted": 131,
+      "expected_events": 79,
+      "delivered": 79,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "high",
+      "score": 61,
+      "confidence": "high",
+      "families": [
+        "recovery_interference",
+        "filesystem_activity",
+        "directory_traversal"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_RENAME_RATIO",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_EXTENSION_CONVERGENCE",
+        "FS_RECOVERY_INHIBITION"
+      ]
+    },
+    {
+      "family": "distributed_change",
+      "label": "positive",
+      "expected_band": "high_or_above",
+      "min_families": 3,
+      "id": "distributed_change-12547",
+      "seed": 12547,
+      "trace_sha256": "cc44966b3471147d90f145940f092a3a886952bf34d8f5215d06debb24ba9899",
+      "raw": 151,
+      "accepted": 151,
+      "expected_events": 91,
+      "delivered": 91,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "high",
+      "score": 61,
+      "confidence": "high",
+      "families": [
+        "recovery_interference",
+        "filesystem_activity",
+        "directory_traversal"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_RENAME_RATIO",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_EXTENSION_CONVERGENCE",
+        "FS_RECOVERY_INHIBITION"
+      ]
+    },
+    {
+      "family": "staged_change",
+      "label": "positive",
+      "expected_band": "critical",
+      "min_families": 4,
+      "id": "staged_change-12107",
+      "seed": 12107,
+      "trace_sha256": "d8205b17a52f03befe3196ad332035a7d01b034210203df6d9dcd8f5c620f550",
+      "raw": 191,
+      "accepted": 191,
+      "expected_events": 125,
+      "delivered": 125,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "critical",
+      "score": 80,
+      "confidence": "high",
+      "families": [
+        "indicator_removal",
+        "recovery_interference",
+        "filesystem_activity",
+        "directory_traversal",
+        "rename_deletion"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_RENAME_RATIO",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_EXTENSION_CONVERGENCE",
+        "FS_LOW_AND_SLOW_ACTIVITY",
+        "FS_RECOVERY_INHIBITION",
+        "FS_INDICATOR_REMOVAL"
+      ]
+    },
+    {
+      "family": "staged_change",
+      "label": "positive",
+      "expected_band": "critical",
+      "min_families": 4,
+      "id": "staged_change-12211",
+      "seed": 12211,
+      "trace_sha256": "7fafdfce101c2ee28b33cd9041a2fe0d468e58de9142365c505166e5c724fc78",
+      "raw": 206,
+      "accepted": 206,
+      "expected_events": 134,
+      "delivered": 134,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "critical",
+      "score": 80,
+      "confidence": "high",
+      "families": [
+        "indicator_removal",
+        "recovery_interference",
+        "filesystem_activity",
+        "directory_traversal",
+        "rename_deletion"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_RENAME_RATIO",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_EXTENSION_CONVERGENCE",
+        "FS_LOW_AND_SLOW_ACTIVITY",
+        "FS_RECOVERY_INHIBITION",
+        "FS_INDICATOR_REMOVAL"
+      ]
+    },
+    {
+      "family": "staged_change",
+      "label": "positive",
+      "expected_band": "critical",
+      "min_families": 4,
+      "id": "staged_change-12323",
+      "seed": 12323,
+      "trace_sha256": "5d74513cb1d40228b6b59084302272b0730b1c3a8b23ca5c1f1329a478eb4735",
+      "raw": 211,
+      "accepted": 211,
+      "expected_events": 137,
+      "delivered": 137,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "critical",
+      "score": 80,
+      "confidence": "high",
+      "families": [
+        "indicator_removal",
+        "recovery_interference",
+        "filesystem_activity",
+        "directory_traversal",
+        "rename_deletion"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_RENAME_RATIO",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_EXTENSION_CONVERGENCE",
+        "FS_LOW_AND_SLOW_ACTIVITY",
+        "FS_RECOVERY_INHIBITION",
+        "FS_INDICATOR_REMOVAL"
+      ]
+    },
+    {
+      "family": "staged_change",
+      "label": "positive",
+      "expected_band": "critical",
+      "min_families": 4,
+      "id": "staged_change-12437",
+      "seed": 12437,
+      "trace_sha256": "dfc405ba89eeddedfe3ca1b30665eb076d022c7dd4e34fb9fe060ff3df8a45d9",
+      "raw": 211,
+      "accepted": 211,
+      "expected_events": 137,
+      "delivered": 137,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "critical",
+      "score": 80,
+      "confidence": "high",
+      "families": [
+        "indicator_removal",
+        "recovery_interference",
+        "filesystem_activity",
+        "directory_traversal",
+        "rename_deletion"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_RENAME_RATIO",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_EXTENSION_CONVERGENCE",
+        "FS_LOW_AND_SLOW_ACTIVITY",
+        "FS_RECOVERY_INHIBITION",
+        "FS_INDICATOR_REMOVAL"
+      ]
+    },
+    {
+      "family": "staged_change",
+      "label": "positive",
+      "expected_band": "critical",
+      "min_families": 4,
+      "id": "staged_change-12547",
+      "seed": 12547,
+      "trace_sha256": "2d37d5d4e0f4ea329e7530f1fda8d361c5affd5cb3348ae9e6927a9027ae46fa",
+      "raw": 136,
+      "accepted": 136,
+      "expected_events": 92,
+      "delivered": 92,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "critical",
+      "score": 80,
+      "confidence": "high",
+      "families": [
+        "indicator_removal",
+        "recovery_interference",
+        "filesystem_activity",
+        "rename_deletion",
+        "file_transformation"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_RENAME_RATIO",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_EXTENSION_CONVERGENCE",
+        "FS_LOW_AND_SLOW_ACTIVITY",
+        "FS_RECOVERY_INHIBITION",
+        "FS_INDICATOR_REMOVAL"
+      ]
+    },
+    {
+      "family": "mixed_loss",
+      "label": "positive",
+      "expected_band": "high_or_above",
+      "min_families": 3,
+      "id": "mixed_loss-12107",
+      "seed": 12107,
+      "trace_sha256": "402780bed20d9c1c2b0edd34b977e4e71c7b4e6a0a18f4f44051dfb34e58c5a2",
+      "raw": 142,
+      "accepted": 142,
+      "expected_events": 107,
+      "delivered": 107,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "medium",
+      "score": 59,
+      "confidence": "high",
+      "families": [
+        "indicator_removal",
+        "recovery_interference",
+        "file_transformation",
+        "filesystem_activity",
+        "data_destruction"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": false,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_EXTENSION_CONVERGENCE",
+        "FS_DATA_DESTRUCTION",
+        "FS_RECOVERY_INHIBITION",
+        "FS_INDICATOR_REMOVAL"
+      ]
+    },
+    {
+      "family": "mixed_loss",
+      "label": "positive",
+      "expected_band": "high_or_above",
+      "min_families": 3,
+      "id": "mixed_loss-12211",
+      "seed": 12211,
+      "trace_sha256": "6cef3a64f467eee90c081c3c18cca686b7f5cb61e419a1de76cc41f8e4145573",
+      "raw": 106,
+      "accepted": 106,
+      "expected_events": 80,
+      "delivered": 80,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "medium",
+      "score": 59,
+      "confidence": "high",
+      "families": [
+        "indicator_removal",
+        "recovery_interference",
+        "file_transformation",
+        "filesystem_activity",
+        "data_destruction"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": false,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_EXTENSION_CONVERGENCE",
+        "FS_DATA_DESTRUCTION",
+        "FS_RECOVERY_INHIBITION",
+        "FS_INDICATOR_REMOVAL"
+      ]
+    },
+    {
+      "family": "mixed_loss",
+      "label": "positive",
+      "expected_band": "high_or_above",
+      "min_families": 3,
+      "id": "mixed_loss-12323",
+      "seed": 12323,
+      "trace_sha256": "9e39440da58cf6b1312186f7c6975ed1128441503d20da0a4af7e85c24f96b14",
+      "raw": 110,
+      "accepted": 110,
+      "expected_events": 83,
+      "delivered": 83,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "medium",
+      "score": 59,
+      "confidence": "high",
+      "families": [
+        "indicator_removal",
+        "recovery_interference",
+        "file_transformation",
+        "filesystem_activity",
+        "data_destruction"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": false,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_EXTENSION_CONVERGENCE",
+        "FS_DATA_DESTRUCTION",
+        "FS_RECOVERY_INHIBITION",
+        "FS_INDICATOR_REMOVAL"
+      ]
+    },
+    {
+      "family": "mixed_loss",
+      "label": "positive",
+      "expected_band": "high_or_above",
+      "min_families": 3,
+      "id": "mixed_loss-12437",
+      "seed": 12437,
+      "trace_sha256": "405316545e88a9b91d8ee5a1886a0db643b931101238d88f5db766f966bf0021",
+      "raw": 150,
+      "accepted": 150,
+      "expected_events": 113,
+      "delivered": 113,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "medium",
+      "score": 59,
+      "confidence": "high",
+      "families": [
+        "indicator_removal",
+        "recovery_interference",
+        "file_transformation",
+        "filesystem_activity",
+        "data_destruction"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": false,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_EXTENSION_CONVERGENCE",
+        "FS_DATA_DESTRUCTION",
+        "FS_RECOVERY_INHIBITION",
+        "FS_INDICATOR_REMOVAL"
+      ]
+    },
+    {
+      "family": "mixed_loss",
+      "label": "positive",
+      "expected_band": "high_or_above",
+      "min_families": 3,
+      "id": "mixed_loss-12547",
+      "seed": 12547,
+      "trace_sha256": "83847954cbaacdbd0dcf71531bd98841dd92b050c5c8bac8e889e7b4bb42f478",
+      "raw": 138,
+      "accepted": 138,
+      "expected_events": 104,
+      "delivered": 104,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "medium",
+      "score": 59,
+      "confidence": "high",
+      "families": [
+        "indicator_removal",
+        "recovery_interference",
+        "file_transformation",
+        "filesystem_activity",
+        "data_destruction"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": false,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_EXTENSION_CONVERGENCE",
+        "FS_DATA_DESTRUCTION",
+        "FS_RECOVERY_INHIBITION",
+        "FS_INDICATOR_REMOVAL"
+      ]
+    },
+    {
+      "family": "slow_rewrite",
+      "label": "positive",
+      "expected_band": "high_or_above",
+      "min_families": 3,
+      "id": "slow_rewrite-12107",
+      "seed": 12107,
+      "trace_sha256": "e23fce8e02d3c37b72e47f77f79a52b657b70b6ba27ac4f5dce5e4ae88fba46e",
+      "raw": 50,
+      "accepted": 50,
+      "expected_events": 50,
+      "delivered": 50,
+      "complete": true,
+      "scorable": true,
+      "outcome": "suspicious_activity",
+      "severity": "low",
+      "score": 22,
+      "confidence": "low",
+      "families": [
+        "file_transformation"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": false,
+      "signals": [
+        "FS_LOW_AND_SLOW_ACTIVITY"
+      ]
+    },
+    {
+      "family": "slow_rewrite",
+      "label": "positive",
+      "expected_band": "high_or_above",
+      "min_families": 3,
+      "id": "slow_rewrite-12211",
+      "seed": 12211,
+      "trace_sha256": "6e36c27ad0f49af10eb16b1ebf4fcd1751a402d74388897217e95c872dbf7997",
+      "raw": 48,
+      "accepted": 48,
+      "expected_events": 48,
+      "delivered": 48,
+      "complete": true,
+      "scorable": true,
+      "outcome": "suspicious_activity",
+      "severity": "low",
+      "score": 22,
+      "confidence": "low",
+      "families": [
+        "file_transformation"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": false,
+      "signals": [
+        "FS_LOW_AND_SLOW_ACTIVITY"
+      ]
+    },
+    {
+      "family": "slow_rewrite",
+      "label": "positive",
+      "expected_band": "high_or_above",
+      "min_families": 3,
+      "id": "slow_rewrite-12323",
+      "seed": 12323,
+      "trace_sha256": "7fca9eaacb8165f21aa3e8f4022cf6e526c27091aed464388dea36113331d60d",
+      "raw": 66,
+      "accepted": 66,
+      "expected_events": 66,
+      "delivered": 66,
+      "complete": true,
+      "scorable": true,
+      "outcome": "suspicious_activity",
+      "severity": "low",
+      "score": 22,
+      "confidence": "low",
+      "families": [
+        "file_transformation"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": false,
+      "signals": [
+        "FS_LOW_AND_SLOW_ACTIVITY"
+      ]
+    },
+    {
+      "family": "slow_rewrite",
+      "label": "positive",
+      "expected_band": "high_or_above",
+      "min_families": 3,
+      "id": "slow_rewrite-12437",
+      "seed": 12437,
+      "trace_sha256": "4cb6268f83402bb74531f777a2c97943141c3b2b82c11ac895b43e2d5febfb30",
+      "raw": 58,
+      "accepted": 58,
+      "expected_events": 58,
+      "delivered": 58,
+      "complete": true,
+      "scorable": true,
+      "outcome": "suspicious_activity",
+      "severity": "low",
+      "score": 22,
+      "confidence": "low",
+      "families": [
+        "file_transformation"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": false,
+      "signals": [
+        "FS_LOW_AND_SLOW_ACTIVITY"
+      ]
+    },
+    {
+      "family": "slow_rewrite",
+      "label": "positive",
+      "expected_band": "high_or_above",
+      "min_families": 3,
+      "id": "slow_rewrite-12547",
+      "seed": 12547,
+      "trace_sha256": "6fab91a664cc07062f41e2b478f66de0be446faa0a2a78061bbe0f51b6dca994",
+      "raw": 70,
+      "accepted": 70,
+      "expected_events": 70,
+      "delivered": 70,
+      "complete": true,
+      "scorable": true,
+      "outcome": "suspicious_activity",
+      "severity": "low",
+      "score": 22,
+      "confidence": "low",
+      "families": [
+        "file_transformation"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": false,
+      "signals": [
+        "FS_LOW_AND_SLOW_ACTIVITY"
+      ]
+    },
+    {
+      "family": "bulk_loss",
+      "label": "positive",
+      "expected_band": "high_or_above",
+      "min_families": 3,
+      "id": "bulk_loss-12107",
+      "seed": 12107,
+      "trace_sha256": "a012557d9eeb5415ab2bf7f2b72824b908597c1c4341607eb18d86b0275cb84b",
+      "raw": 76,
+      "accepted": 76,
+      "expected_events": 76,
+      "delivered": 76,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "low",
+      "score": 32,
+      "confidence": "moderate",
+      "families": [
+        "directory_traversal",
+        "data_destruction"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": false,
+      "signals": [
+        "FS_DELETE_RATIO",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_DATA_DESTRUCTION"
+      ]
+    },
+    {
+      "family": "bulk_loss",
+      "label": "positive",
+      "expected_band": "high_or_above",
+      "min_families": 3,
+      "id": "bulk_loss-12211",
+      "seed": 12211,
+      "trace_sha256": "e9b17ba659379d11f07e28d7787791f1d202c67b44b21e53ab3735b8bb500cd3",
+      "raw": 93,
+      "accepted": 93,
+      "expected_events": 93,
+      "delivered": 93,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "low",
+      "score": 32,
+      "confidence": "moderate",
+      "families": [
+        "directory_traversal",
+        "data_destruction"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": false,
+      "signals": [
+        "FS_DELETE_RATIO",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_DATA_DESTRUCTION"
+      ]
+    },
+    {
+      "family": "bulk_loss",
+      "label": "positive",
+      "expected_band": "high_or_above",
+      "min_families": 3,
+      "id": "bulk_loss-12323",
+      "seed": 12323,
+      "trace_sha256": "218fd1811914df7157f12059b0fe73cc68fbf49e45edaf9c89c3b53562e7afb1",
+      "raw": 120,
+      "accepted": 120,
+      "expected_events": 120,
+      "delivered": 120,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "low",
+      "score": 32,
+      "confidence": "moderate",
+      "families": [
+        "directory_traversal",
+        "data_destruction"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": false,
+      "signals": [
+        "FS_DELETE_RATIO",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_DATA_DESTRUCTION"
+      ]
+    },
+    {
+      "family": "bulk_loss",
+      "label": "positive",
+      "expected_band": "high_or_above",
+      "min_families": 3,
+      "id": "bulk_loss-12437",
+      "seed": 12437,
+      "trace_sha256": "2357c4562f1a3d5db3a9a61fe959c30655eb8f297864824f202dc659da72bbba",
+      "raw": 116,
+      "accepted": 116,
+      "expected_events": 116,
+      "delivered": 116,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "low",
+      "score": 32,
+      "confidence": "moderate",
+      "families": [
+        "directory_traversal",
+        "data_destruction"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": false,
+      "signals": [
+        "FS_DELETE_RATIO",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_DATA_DESTRUCTION"
+      ]
+    },
+    {
+      "family": "bulk_loss",
+      "label": "positive",
+      "expected_band": "high_or_above",
+      "min_families": 3,
+      "id": "bulk_loss-12547",
+      "seed": 12547,
+      "trace_sha256": "4d816da0ce4ccc79879a3791163b958c9c5a82cd17e0dd9dc7220e461daad2a7",
+      "raw": 113,
+      "accepted": 113,
+      "expected_events": 113,
+      "delivered": 113,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "low",
+      "score": 32,
+      "confidence": "moderate",
+      "families": [
+        "directory_traversal",
+        "data_destruction"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": false,
+      "signals": [
+        "FS_DELETE_RATIO",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_DATA_DESTRUCTION"
+      ]
+    },
+    {
+      "family": "migration",
+      "label": "ambiguous",
+      "expected_band": "review",
+      "min_families": 0,
+      "id": "migration-12107",
+      "seed": 12107,
+      "trace_sha256": "63c9105f706ce5c769709d787172959e680c66227292cb41aa218450cf329f75",
+      "raw": 130,
+      "accepted": 130,
+      "expected_events": 78,
+      "delivered": 78,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "medium",
+      "score": 63,
+      "confidence": "moderate",
+      "families": [
+        "filesystem_activity",
+        "directory_traversal"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": null,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_RENAME_RATIO",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_EXTENSION_CONVERGENCE"
+      ]
+    },
+    {
+      "family": "migration",
+      "label": "ambiguous",
+      "expected_band": "review",
+      "min_families": 0,
+      "id": "migration-12211",
+      "seed": 12211,
+      "trace_sha256": "8a66ae5dcb5bfd0b4dcee2bdaf753d394f45170f9710f1f2c1cc129b103b3f7f",
+      "raw": 155,
+      "accepted": 155,
+      "expected_events": 93,
+      "delivered": 93,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "medium",
+      "score": 63,
+      "confidence": "moderate",
+      "families": [
+        "filesystem_activity",
+        "directory_traversal"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": null,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_RENAME_RATIO",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_EXTENSION_CONVERGENCE"
+      ]
+    },
+    {
+      "family": "migration",
+      "label": "ambiguous",
+      "expected_band": "review",
+      "min_families": 0,
+      "id": "migration-12323",
+      "seed": 12323,
+      "trace_sha256": "3f347f018488805e27e15d838218e0d5ac8fa90ad2aab5802f57b7d464987a1c",
+      "raw": 115,
+      "accepted": 115,
+      "expected_events": 69,
+      "delivered": 69,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "medium",
+      "score": 63,
+      "confidence": "moderate",
+      "families": [
+        "filesystem_activity",
+        "file_transformation"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": null,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_RENAME_RATIO",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_EXTENSION_CONVERGENCE"
+      ]
+    },
+    {
+      "family": "migration",
+      "label": "ambiguous",
+      "expected_band": "review",
+      "min_families": 0,
+      "id": "migration-12437",
+      "seed": 12437,
+      "trace_sha256": "5c4d758c7b718c54b2a419285e062ebacf62a626fba48b9cf6dc0369b7f0d2ce",
+      "raw": 170,
+      "accepted": 170,
+      "expected_events": 102,
+      "delivered": 102,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "high",
+      "score": 63,
+      "confidence": "high",
+      "families": [
+        "filesystem_activity",
+        "directory_traversal",
+        "file_transformation"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": null,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_RENAME_RATIO",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_EXTENSION_CONVERGENCE"
+      ]
+    },
+    {
+      "family": "migration",
+      "label": "ambiguous",
+      "expected_band": "review",
+      "min_families": 0,
+      "id": "migration-12547",
+      "seed": 12547,
+      "trace_sha256": "1f5bb67035be6c5c750f2b33f13696f4c500e64607b16cd76285a27de272c56f",
+      "raw": 135,
+      "accepted": 135,
+      "expected_events": 81,
+      "delivered": 81,
+      "complete": true,
+      "scorable": true,
+      "outcome": "detection",
+      "severity": "medium",
+      "score": 63,
+      "confidence": "moderate",
+      "families": [
+        "filesystem_activity",
+        "directory_traversal"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [],
+      "matches_expected": null,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_RENAME_RATIO",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_EXTENSION_CONVERGENCE"
+      ]
+    },
+    {
+      "family": "gap",
+      "label": "fault",
+      "expected_band": "at_most_low",
+      "min_families": 0,
+      "id": "gap-12107",
+      "seed": 12107,
+      "trace_sha256": "97b47495d9fec66cf27f2ffcae15822d2bcf7c6b2df1db8029727ffedb7339fa",
+      "raw": 166,
+      "accepted": 166,
+      "expected_events": 110,
+      "delivered": 110,
+      "complete": true,
+      "scorable": false,
+      "outcome": "detection",
+      "severity": "low",
+      "score": 80,
+      "confidence": "low",
+      "families": [
+        "indicator_removal",
+        "recovery_interference",
+        "filesystem_activity",
+        "directory_traversal",
+        "file_transformation"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [
+        "synthetic_gap; short:synthetic_gap; uncounted_kernel_loss; medium:synthetic_gap; uncounted_kernel_loss; long:synthetic_gap; uncounted_kernel_loss"
+      ],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_RENAME_RATIO",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_EXTENSION_CONVERGENCE",
+        "FS_LOW_AND_SLOW_ACTIVITY",
+        "FS_RECOVERY_INHIBITION",
+        "FS_INDICATOR_REMOVAL"
+      ]
+    },
+    {
+      "family": "gap",
+      "label": "fault",
+      "expected_band": "at_most_low",
+      "min_families": 0,
+      "id": "gap-12211",
+      "seed": 12211,
+      "trace_sha256": "6d49ba959ba7f3ac07abfadcca08e0e5f8e4d9a27d5f0dcdd4ff537fcbdaa388",
+      "raw": 176,
+      "accepted": 176,
+      "expected_events": 116,
+      "delivered": 116,
+      "complete": true,
+      "scorable": false,
+      "outcome": "detection",
+      "severity": "low",
+      "score": 80,
+      "confidence": "low",
+      "families": [
+        "indicator_removal",
+        "recovery_interference",
+        "filesystem_activity",
+        "directory_traversal",
+        "rename_deletion",
+        "file_transformation"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [
+        "synthetic_gap; short:synthetic_gap; uncounted_kernel_loss; medium:synthetic_gap; uncounted_kernel_loss; long:synthetic_gap; uncounted_kernel_loss"
+      ],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_RENAME_RATIO",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_EXTENSION_CONVERGENCE",
+        "FS_LOW_AND_SLOW_ACTIVITY",
+        "FS_RECOVERY_INHIBITION",
+        "FS_INDICATOR_REMOVAL"
+      ]
+    },
+    {
+      "family": "gap",
+      "label": "fault",
+      "expected_band": "at_most_low",
+      "min_families": 0,
+      "id": "gap-12323",
+      "seed": 12323,
+      "trace_sha256": "f34a59fce38655a443c89fedd0f6bd18b110df15f770ec1ac7ecdb52f8d90b77",
+      "raw": 151,
+      "accepted": 151,
+      "expected_events": 101,
+      "delivered": 101,
+      "complete": true,
+      "scorable": false,
+      "outcome": "detection",
+      "severity": "low",
+      "score": 80,
+      "confidence": "low",
+      "families": [
+        "indicator_removal",
+        "recovery_interference",
+        "filesystem_activity",
+        "directory_traversal",
+        "file_transformation"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [
+        "synthetic_gap; short:synthetic_gap; uncounted_kernel_loss; medium:synthetic_gap; uncounted_kernel_loss; long:synthetic_gap; uncounted_kernel_loss"
+      ],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_RENAME_RATIO",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_EXTENSION_CONVERGENCE",
+        "FS_LOW_AND_SLOW_ACTIVITY",
+        "FS_RECOVERY_INHIBITION",
+        "FS_INDICATOR_REMOVAL"
+      ]
+    },
+    {
+      "family": "gap",
+      "label": "fault",
+      "expected_band": "at_most_low",
+      "min_families": 0,
+      "id": "gap-12437",
+      "seed": 12437,
+      "trace_sha256": "f07243b175371e7c8ba0d25cbb47623c71dfde431b50274617935083ff9b7e01",
+      "raw": 216,
+      "accepted": 216,
+      "expected_events": 140,
+      "delivered": 140,
+      "complete": true,
+      "scorable": false,
+      "outcome": "detection",
+      "severity": "low",
+      "score": 80,
+      "confidence": "low",
+      "families": [
+        "indicator_removal",
+        "recovery_interference",
+        "filesystem_activity",
+        "directory_traversal",
+        "rename_deletion"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [
+        "synthetic_gap; short:synthetic_gap; uncounted_kernel_loss; medium:synthetic_gap; uncounted_kernel_loss; long:synthetic_gap; uncounted_kernel_loss"
+      ],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_RENAME_RATIO",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_EXTENSION_CONVERGENCE",
+        "FS_LOW_AND_SLOW_ACTIVITY",
+        "FS_RECOVERY_INHIBITION",
+        "FS_INDICATOR_REMOVAL"
+      ]
+    },
+    {
+      "family": "gap",
+      "label": "fault",
+      "expected_band": "at_most_low",
+      "min_families": 0,
+      "id": "gap-12547",
+      "seed": 12547,
+      "trace_sha256": "876a14d6076e78e44ec230316e297cf521c83e08c8d0c588212204247ff949e4",
+      "raw": 211,
+      "accepted": 211,
+      "expected_events": 137,
+      "delivered": 137,
+      "complete": true,
+      "scorable": false,
+      "outcome": "detection",
+      "severity": "low",
+      "score": 80,
+      "confidence": "low",
+      "families": [
+        "indicator_removal",
+        "recovery_interference",
+        "filesystem_activity",
+        "directory_traversal",
+        "rename_deletion"
+      ],
+      "source_health": {
+        "filesystem_metadata": "healthy",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.25,
+      "evidence": 1.0,
+      "limitations": [
+        "synthetic_gap; short:synthetic_gap; uncounted_kernel_loss; medium:synthetic_gap; uncounted_kernel_loss; long:synthetic_gap; uncounted_kernel_loss"
+      ],
+      "matches_expected": true,
+      "signals": [
+        "FS_BURST_WRITE",
+        "FS_RENAME_RATIO",
+        "FS_DIRECTORY_TRAVERSAL",
+        "FS_EXTENSION_CONVERGENCE",
+        "FS_LOW_AND_SLOW_ACTIVITY",
+        "FS_RECOVERY_INHIBITION",
+        "FS_INDICATOR_REMOVAL"
+      ]
+    },
+    {
+      "family": "missing_source",
+      "label": "fault",
+      "expected_band": "insufficient",
+      "min_families": 0,
+      "id": "missing_source-12107",
+      "seed": 12107,
+      "trace_sha256": "14d99923901a15c72d0d9b5dfa44b3127f7b4f1a8da31d1ab7ae95b06832720f",
+      "raw": 142,
+      "accepted": 142,
+      "expected_events": 86,
+      "delivered": 86,
+      "complete": true,
+      "scorable": false,
+      "outcome": "insufficient_telemetry",
+      "severity": null,
+      "score": null,
+      "confidence": "insufficient",
+      "families": [],
+      "source_health": {
+        "filesystem_metadata": "unavailable",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.0,
+      "evidence": 0.0,
+      "limitations": [
+        "filesystem_metadata_unavailable",
+        "no eligible signals"
+      ],
+      "matches_expected": true,
+      "signals": []
+    },
+    {
+      "family": "missing_source",
+      "label": "fault",
+      "expected_band": "insufficient",
+      "min_families": 0,
+      "id": "missing_source-12211",
+      "seed": 12211,
+      "trace_sha256": "1b8ae03219affe37c7b2861ba525b57713689d352cc81a17ad19b7340a81822b",
+      "raw": 132,
+      "accepted": 132,
+      "expected_events": 80,
+      "delivered": 80,
+      "complete": true,
+      "scorable": false,
+      "outcome": "insufficient_telemetry",
+      "severity": null,
+      "score": null,
+      "confidence": "insufficient",
+      "families": [],
+      "source_health": {
+        "filesystem_metadata": "unavailable",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.0,
+      "evidence": 0.0,
+      "limitations": [
+        "filesystem_metadata_unavailable",
+        "no eligible signals"
+      ],
+      "matches_expected": true,
+      "signals": []
+    },
+    {
+      "family": "missing_source",
+      "label": "fault",
+      "expected_band": "insufficient",
+      "min_families": 0,
+      "id": "missing_source-12323",
+      "seed": 12323,
+      "trace_sha256": "160727f391c5d98102f6e07b4098f6c34b363245f001d683613ccb96e8af9e64",
+      "raw": 122,
+      "accepted": 122,
+      "expected_events": 74,
+      "delivered": 74,
+      "complete": true,
+      "scorable": false,
+      "outcome": "insufficient_telemetry",
+      "severity": null,
+      "score": null,
+      "confidence": "insufficient",
+      "families": [],
+      "source_health": {
+        "filesystem_metadata": "unavailable",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.0,
+      "evidence": 0.0,
+      "limitations": [
+        "filesystem_metadata_unavailable",
+        "no eligible signals"
+      ],
+      "matches_expected": true,
+      "signals": []
+    },
+    {
+      "family": "missing_source",
+      "label": "fault",
+      "expected_band": "insufficient",
+      "min_families": 0,
+      "id": "missing_source-12437",
+      "seed": 12437,
+      "trace_sha256": "28f4ea7668d075da089c00e9a83cd50340afb5de8b70269a6e9d56a43695f2b7",
+      "raw": 112,
+      "accepted": 112,
+      "expected_events": 68,
+      "delivered": 68,
+      "complete": true,
+      "scorable": false,
+      "outcome": "insufficient_telemetry",
+      "severity": null,
+      "score": null,
+      "confidence": "insufficient",
+      "families": [],
+      "source_health": {
+        "filesystem_metadata": "unavailable",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.0,
+      "evidence": 0.0,
+      "limitations": [
+        "filesystem_metadata_unavailable",
+        "no eligible signals"
+      ],
+      "matches_expected": true,
+      "signals": []
+    },
+    {
+      "family": "missing_source",
+      "label": "fault",
+      "expected_band": "insufficient",
+      "min_families": 0,
+      "id": "missing_source-12547",
+      "seed": 12547,
+      "trace_sha256": "a40e8dbe86e0f148aab049f6c68f1cb5c84f46647fef9000f82463ea5eba1899",
+      "raw": 147,
+      "accepted": 147,
+      "expected_events": 89,
+      "delivered": 89,
+      "complete": true,
+      "scorable": false,
+      "outcome": "insufficient_telemetry",
+      "severity": null,
+      "score": null,
+      "confidence": "insufficient",
+      "families": [],
+      "source_health": {
+        "filesystem_metadata": "unavailable",
+        "process_execution": "unavailable",
+        "event_log": "unavailable",
+        "filesystem_read_access": "unavailable"
+      },
+      "telemetry": 0.0,
+      "evidence": 0.0,
+      "limitations": [
+        "filesystem_metadata_unavailable",
+        "no eligible signals"
+      ],
+      "matches_expected": true,
+      "signals": []
+    }
+  ],
+  "summary": {
+    "cases": 75,
+    "planned": 75,
+    "traceability": 1.0,
+    "labelled_complete": 60,
+    "by_label": {
+      "benign": {
+        "medium": 25,
+        "informational": 5,
+        "low": 5
+      },
+      "positive": {
+        "high": 5,
+        "critical": 5,
+        "medium": 5,
+        "low": 10
+      },
+      "ambiguous": {
+        "medium": 4,
+        "high": 1
+      },
+      "fault": {
+        "low": 5,
+        "insufficient": 5
+      }
+    },
+    "severity_counts": {
+      "medium": 34,
+      "informational": 5,
+      "low": 20,
+      "high": 6,
+      "critical": 5,
+      "insufficient": 5
+    },
+    "by_workload": {
+      "compile": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 5,
+        "fn": 0,
+        "excluded": 0,
+        "precision": null,
+        "precision_95": null,
+        "recall": null,
+        "recall_95": null,
+        "fpr": 0.0,
+        "fpr_95": [
+          0,
+          0.43448246478316127
+        ]
+      },
+      "backup": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 5,
+        "fn": 0,
+        "excluded": 0,
+        "precision": null,
+        "precision_95": null,
+        "recall": null,
+        "recall_95": null,
+        "fpr": 0.0,
+        "fpr_95": [
+          0,
+          0.43448246478316127
+        ]
+      },
+      "sync": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 5,
+        "fn": 0,
+        "excluded": 0,
+        "precision": null,
+        "precision_95": null,
+        "recall": null,
+        "recall_95": null,
+        "fpr": 0.0,
+        "fpr_95": [
+          0,
+          0.43448246478316127
+        ]
+      },
+      "documents": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 5,
+        "fn": 0,
+        "excluded": 0,
+        "precision": null,
+        "precision_95": null,
+        "recall": null,
+        "recall_95": null,
+        "fpr": 0.0,
+        "fpr_95": [
+          0,
+          0.43448246478316127
+        ]
+      },
+      "install": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 5,
+        "fn": 0,
+        "excluded": 0,
+        "precision": null,
+        "precision_95": null,
+        "recall": null,
+        "recall_95": null,
+        "fpr": 0.0,
+        "fpr_95": [
+          0,
+          0.43448246478316127
+        ]
+      },
+      "cleanup": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 5,
+        "fn": 0,
+        "excluded": 0,
+        "precision": null,
+        "precision_95": null,
+        "recall": null,
+        "recall_95": null,
+        "fpr": 0.0,
+        "fpr_95": [
+          0,
+          0.43448246478316127
+        ]
+      },
+      "photo_export": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 5,
+        "fn": 0,
+        "excluded": 0,
+        "precision": null,
+        "precision_95": null,
+        "recall": null,
+        "recall_95": null,
+        "fpr": 0.0,
+        "fpr_95": [
+          0,
+          0.43448246478316127
+        ]
+      },
+      "distributed_change": {
+        "tp": 5,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0,
+        "excluded": 0,
+        "precision": 1.0,
+        "precision_95": [
+          0.5655175352168388,
+          1
+        ],
+        "recall": 1.0,
+        "recall_95": [
+          0.5655175352168388,
+          1
+        ],
+        "fpr": null,
+        "fpr_95": null
+      },
+      "staged_change": {
+        "tp": 5,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0,
+        "excluded": 0,
+        "precision": 1.0,
+        "precision_95": [
+          0.5655175352168388,
+          1
+        ],
+        "recall": 1.0,
+        "recall_95": [
+          0.5655175352168388,
+          1
+        ],
+        "fpr": null,
+        "fpr_95": null
+      },
+      "mixed_loss": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 0,
+        "fn": 5,
+        "excluded": 0,
+        "precision": null,
+        "precision_95": null,
+        "recall": 0.0,
+        "recall_95": [
+          0,
+          0.43448246478316127
+        ],
+        "fpr": null,
+        "fpr_95": null
+      },
+      "slow_rewrite": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 0,
+        "fn": 5,
+        "excluded": 0,
+        "precision": null,
+        "precision_95": null,
+        "recall": 0.0,
+        "recall_95": [
+          0,
+          0.43448246478316127
+        ],
+        "fpr": null,
+        "fpr_95": null
+      },
+      "bulk_loss": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 0,
+        "fn": 5,
+        "excluded": 0,
+        "precision": null,
+        "precision_95": null,
+        "recall": 0.0,
+        "recall_95": [
+          0,
+          0.43448246478316127
+        ],
+        "fpr": null,
+        "fpr_95": null
+      },
+      "migration": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0,
+        "excluded": 5,
+        "precision": null,
+        "precision_95": null,
+        "recall": null,
+        "recall_95": null,
+        "fpr": null,
+        "fpr_95": null
+      },
+      "gap": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0,
+        "excluded": 5,
+        "precision": null,
+        "precision_95": null,
+        "recall": null,
+        "recall_95": null,
+        "fpr": null,
+        "fpr_95": null
+      },
+      "missing_source": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0,
+        "excluded": 5,
+        "precision": null,
+        "precision_95": null,
+        "recall": null,
+        "recall_95": null,
+        "fpr": null,
+        "fpr_95": null
+      }
+    },
+    "family_votes": {
+      "directory_traversal": 47,
+      "filesystem_activity": 50,
+      "rename_deletion": 12,
+      "data_destruction": 15,
+      "file_transformation": 23,
+      "recovery_interference": 20,
+      "indicator_removal": 15
+    },
+    "high_or_critical": {
+      "tp": 10,
+      "fp": 0,
+      "tn": 35,
+      "fn": 15,
+      "excluded": 15,
+      "precision": 1.0,
+      "precision_95": [
+        0.7224672001371217,
+        1
+      ],
+      "recall": 0.4,
+      "recall_95": [
+        0.2340330237774834,
+        0.5926054264103252
+      ],
+      "fpr": 0.0,
+      "fpr_95": [
+        0,
+        0.09890099232439913
+      ]
+    },
+    "medium_or_higher": {
+      "tp": 15,
+      "fp": 25,
+      "tn": 10,
+      "fn": 10,
+      "excluded": 15,
+      "precision": 0.375,
+      "precision_95": [
+        0.24222979167233583,
+        0.5296756086269848
+      ],
+      "recall": 0.6,
+      "recall_95": [
+        0.407394573589675,
+        0.7659669762225169
+      ],
+      "fpr": 0.7142857142857143,
+      "fpr_95": [
+        0.5494506513681785,
+        0.8367346376356505
+      ]
+    },
+    "unscorable": [
+      "gap-12107",
+      "gap-12211",
+      "gap-12323",
+      "gap-12437",
+      "gap-12547",
+      "missing_source-12107",
+      "missing_source-12211",
+      "missing_source-12323",
+      "missing_source-12437",
+      "missing_source-12547"
+    ],
+    "expectation_misses": [
+      "mixed_loss-12107",
+      "mixed_loss-12211",
+      "mixed_loss-12323",
+      "mixed_loss-12437",
+      "mixed_loss-12547",
+      "slow_rewrite-12107",
+      "slow_rewrite-12211",
+      "slow_rewrite-12323",
+      "slow_rewrite-12437",
+      "slow_rewrite-12547",
+      "bulk_loss-12107",
+      "bulk_loss-12211",
+      "bulk_loss-12323",
+      "bulk_loss-12437",
+      "bulk_loss-12547"
+    ],
+    "delivery_fraction": 1.0,
+    "benign_endpoint_hours": 0,
+    "false_high_per_endpoint_day": null
+  },
+  "performance": {
+    "native_smoke": {
+      "created": 12,
+      "distinct_paths": 12,
+      "accepted": 24,
+      "processed": 24,
+      "dropped": 0,
+      "kernel_overflows": 0,
+      "decisions": [
+        "informational"
+      ],
+      "degraded": false
+    },
+    "workloads": [
+      {
+        "name": "idle",
+        "roots": 1,
+        "capacity": 10000,
+        "submitted": 0,
+        "delay_seconds": 0.0,
+        "accepted": 0,
+        "processed": 0,
+        "dropped": 0,
+        "failed": 0,
+        "peak_queue": 0,
+        "queue_recovered": null,
+        "degraded_evaluations": 0,
+        "evaluation_errors": 0,
+        "seconds": 2.0038,
+        "cpu_seconds": 0.0,
+        "cpu_percent_one_core": 0.0,
+        "processed_per_second": 0.0,
+        "peak_working_set_bytes": 95825920,
+        "pipeline_ms": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "p99": null
+        },
+        "evaluation_ms": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "p99": null
+        }
+      },
+      {
+        "name": "moderate",
+        "roots": 1,
+        "capacity": 10000,
+        "submitted": 250,
+        "delay_seconds": 0.004,
+        "accepted": 250,
+        "processed": 250,
+        "dropped": 0,
+        "failed": 0,
+        "peak_queue": 1,
+        "queue_recovered": null,
+        "degraded_evaluations": 0,
+        "evaluation_errors": 0,
+        "seconds": 1.1841,
+        "cpu_seconds": 0.0781,
+        "cpu_percent_one_core": 6.6,
+        "processed_per_second": 211.12,
+        "peak_working_set_bytes": 95825920,
+        "pipeline_ms": {
+          "n": 250,
+          "p50": 0.222,
+          "p95": 0.478,
+          "p99": 0.574
+        },
+        "evaluation_ms": {
+          "n": 1,
+          "p50": 4.098,
+          "p95": 4.098,
+          "p99": 4.098
+        }
+      },
+      {
+        "name": "sustained",
+        "roots": 1,
+        "capacity": 10000,
+        "submitted": 10000,
+        "delay_seconds": 0.0,
+        "accepted": 10000,
+        "processed": 10000,
+        "dropped": 0,
+        "failed": 0,
+        "peak_queue": 9054,
+        "queue_recovered": null,
+        "degraded_evaluations": 0,
+        "evaluation_errors": 0,
+        "seconds": 2.901,
+        "cpu_seconds": 2.7188,
+        "cpu_percent_one_core": 93.72,
+        "processed_per_second": 3447.07,
+        "peak_working_set_bytes": 113131520,
+        "pipeline_ms": {
+          "n": 10000,
+          "p50": 747.457,
+          "p95": 2359.422,
+          "p99": 2493.247
+        },
+        "evaluation_ms": {
+          "n": 40,
+          "p50": 54.218,
+          "p95": 114.414,
+          "p99": 141.325
+        }
+      },
+      {
+        "name": "multi_root",
+        "roots": 4,
+        "capacity": 10000,
+        "submitted": 10000,
+        "delay_seconds": 0.0,
+        "accepted": 10000,
+        "processed": 10000,
+        "dropped": 0,
+        "failed": 0,
+        "peak_queue": 8978,
+        "queue_recovered": null,
+        "degraded_evaluations": 0,
+        "evaluation_errors": 0,
+        "seconds": 1.1189,
+        "cpu_seconds": 1.125,
+        "cpu_percent_one_core": 100.55,
+        "processed_per_second": 8937.68,
+        "peak_working_set_bytes": 142524416,
+        "pipeline_ms": {
+          "n": 10000,
+          "p50": 343.173,
+          "p95": 874.633,
+          "p99": 888.754
+        },
+        "evaluation_ms": {
+          "n": 40,
+          "p50": 16.426,
+          "p95": 26.836,
+          "p99": 30.304
+        }
+      },
+      {
+        "name": "saturation",
+        "roots": 1,
+        "capacity": 32,
+        "submitted": 35,
+        "delay_seconds": 0.0,
+        "accepted": 34,
+        "processed": 34,
+        "dropped": 1,
+        "failed": 0,
+        "peak_queue": 32,
+        "queue_recovered": true,
+        "degraded_evaluations": 1,
+        "evaluation_errors": 0,
+        "seconds": 0.0075,
+        "cpu_seconds": 0.0,
+        "cpu_percent_one_core": 0.0,
+        "processed_per_second": 4506.12,
+        "peak_working_set_bytes": 142635008,
+        "pipeline_ms": {
+          "n": 34,
+          "p50": 1.23,
+          "p95": 2.434,
+          "p99": 2.608
+        },
+        "evaluation_ms": {
+          "n": 1,
+          "p50": 1.076,
+          "p95": 1.076,
+          "p99": 1.076
+        }
+      }
+    ],
+    "heap_1000_peak_bytes": 3952465,
+    "latency": {
+      "scenario": "phase11/mixed",
+      "batch": 62,
+      "first_seed": 1700,
+      "notification_ms": {
+        "n": 20,
+        "p50": 9.3,
+        "p95": 11.119,
+        "p99": 29.596
+      },
+      "commit_ms": {
+        "n": 20,
+        "p50": 92.847,
+        "p95": 116.928,
+        "p99": 164.981
+      }
+    }
+  }
+}

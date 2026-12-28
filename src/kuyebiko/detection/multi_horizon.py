@@ -296,6 +296,11 @@ class MultiHorizonSlidingWindow:
     def root_limit(self):
         return self._max_active_roots
 
+    def record_gap(self, root_id: str, clock_ns: int) -> None:
+        """Keep loss visible even if source health recovers before evaluation."""
+        with self._lock:
+            self._continuity.lose(root_id, clock_ns)
+
     def attest_observation(self, root_id: str, start_ns: int, end_ns: int):
         with self._lock:
             if root_id not in self._last_activity_monotonic:
